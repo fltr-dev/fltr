@@ -164,9 +164,25 @@ export function initHero(root: HTMLElement) {
       if (sky[c] < peak.y) peak = { x: c * CW + CW / 2, y: sky[c] };
     }
 
-    // Distance from each sky cell to the nearest mountain point: in column c'
-    // that point is the skyline, or the cell's own row once it is below it.
-    const reach = Math.max(160, H * 0.28);
+    // The central peak's own flanks: walk out from the summit while the
+    // skyline keeps falling, and stop where it climbs back up into the
+    // background ranges. Only this stretch of contour grows a halo.
+    const pc = Math.round((peak.x - CW / 2) / CW);
+    const flank = (dir: 1 | -1) => {
+      let c = pc;
+      let low = sky[pc];
+      while (c + dir >= 0 && c + dir < cols && sky[c + dir] > low - CH * 1.5) {
+        c += dir;
+        low = Math.max(low, sky[c]);
+      }
+      return c;
+    };
+    const cL = flank(-1);
+    const cR = flank(1);
+
+    // Distance from each sky cell to that contour: in column k the nearest
+    // mountain point is the skyline, or the cell's own row once below it.
+    const reach = Math.max(130, H * 0.2);
     const span = Math.ceil(reach / CW);
     const dist = new Float32Array(cols * rows);
     const weight = new Float32Array(cols * rows);
@@ -179,19 +195,15 @@ export function initHero(root: HTMLElement) {
           continue;
         }
         let best = Infinity;
-        for (let k = Math.max(0, c - span); k <= Math.min(cols - 1, c + span); k++) {
+        for (let k = Math.max(cL, c - span); k <= Math.min(cR, c + span); k++) {
           const dx = (k - c) * CW;
           const dy = Math.max(0, sky[k] - y);
           const d = dx * dx + dy * dy;
           if (d < best) best = d;
         }
         dist[i] = Math.sqrt(best);
-        const x = c * CW;
-        // Full strength on the left flank, lighter to the right, and the main
-        // peak outweighs the far ranges.
-        const side = 0.5 + 0.5 * sstep(peak.x + W * 0.12, peak.x - W * 0.04, x);
-        const near = 0.55 + 0.45 * Math.exp(-(((x - peak.x) / (W * 0.32)) ** 2));
-        weight[i] = side * near;
+        // Full strength on the left flank, lighter on the right.
+        weight[i] = 0.6 + 0.4 * sstep(peak.x + W * 0.1, peak.x - W * 0.04, c * CW);
       }
     }
 
@@ -279,14 +291,15 @@ export function initHero(root: HTMLElement) {
 
         const bc = c >> 1;
         const b = (BAYER[(br & 3) * 4 + (bc & 3)] + 0.5) / 16;
-        const fall = Math.exp(-d / (reach * 0.42 * grow));
+        const fall = Math.exp(-d / (reach * 0.34 * grow));
         const breathe = reduce ? 0 : vnoise(bc * 0.18 + ts, br * 0.3 - ts * 0.7) - 0.5;
         // The ping only lights blocks inside the halo, so it reads as a pulse
         // through it rather than a second outline floating in open sky.
         const ring = pingD > 0 && fall > 0.12 ? Math.max(0, 1 - Math.abs(d - pingD) / 18) * pingA : 0;
-        let v = Math.pow(fall, 0.7) * weight[i] * 1.15 + breathe * 0.32 * fall + ring * 0.22 + near * 0.6;
+        // The sight only thickens the halo; it never seeds blocks in open sky.
+        let v = fall * weight[i] + breathe * 0.28 * fall + ring * 0.2 + near * 0.5 * Math.min(1, fall * 4);
         // Floor: open sky stays empty instead of filling with a faint dot grid.
-        v = (v - 0.14) / 0.86;
+        v = (v - 0.2) / 0.8;
         if (v <= b) continue;
 
         if (ring > 0.5) {

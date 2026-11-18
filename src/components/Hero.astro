@@ -1,0 +1,422 @@
+---
+import { Picture } from 'astro:assets';
+import Arrow from './Arrow.astro';
+import { hero } from '../content';
+import heroDark from '../assets/hero/hero-dark.jpg';
+import heroLight from '../assets/hero/hero-light.jpg';
+
+const pic = {
+  formats: ['avif', 'webp'] as ('avif' | 'webp')[],
+  widths: [800, 1200, 1600, 2000, 2400],
+  sizes: 'max(100vw, 178svh)',
+  alt: hero.photoAlt,
+  loading: 'lazy' as const,
+  fetchpriority: 'high' as const,
+  decoding: 'async' as const,
+  class: 'photo',
+};
+---
+
+<section id="topo" class="hero" aria-labelledby="hero-title" data-hero>
+  {/* Both photos ship; only the active theme's one is displayed, and a lazy
+      display:none image is never fetched, so a visitor downloads one. */}
+  <Picture src={heroDark} {...pic} pictureAttributes={{ 'data-photo': 'dark' }} />
+  <Picture src={heroLight} {...pic} pictureAttributes={{ 'data-photo': 'light' }} />
+  <canvas class="layer" data-mask aria-hidden="true"></canvas>
+  <canvas class="layer" data-ascii aria-hidden="true"></canvas>
+  <div class="fade" aria-hidden="true"></div>
+
+  <div class="reticle" data-reticle aria-hidden="true">
+    <i class="ring"></i><i class="h"></i><i class="v"></i><i class="leader"></i>
+    <span class="tagn">{hero.peakLabel}</span>
+  </div>
+  <div class="sight" data-sight aria-hidden="true">
+    <i class="ring pulse"></i><i class="h"></i><i class="v"></i>
+    <span class="tagn" data-coord>X 0000 · Y 0000</span>
+  </div>
+
+  <div class="frame" aria-hidden="true"></div>
+  <span class="cx" style="left:18px;top:18px"></span><span class="cx" style="right:18px;top:18px"></span>
+  <span class="cx" style="left:18px;bottom:18px"></span><span class="cx" style="right:18px;bottom:18px"></span>
+
+  <div class="tags tags-l hide-m">{hero.tagsLeft.map((t) => <span class="tagn">{t}</span>)}</div>
+  <div class="tags tags-r hide-m">{hero.tagsRight.map((t) => <span class="tagn">{t}</span>)}</div>
+  <div class="hatchb band hide-m" aria-hidden="true"></div>
+
+  <div class="title">
+    <h1 id="hero-title" aria-label={hero.title.join(' ')}>
+      <span aria-hidden="true" class="bw" style="--d:200ms">{hero.title[0]}</span><br /><span
+        aria-hidden="true"
+        class="bw"
+        style="--d:420ms">{hero.title[1]}</span
+      >{' '}<span aria-hidden="true" class="bw" style="--d:600ms">{hero.title[2]}</span>
+    </h1>
+    <div class="copy bw" style="--d:820ms">
+      <p class="lead">{hero.lead}</p>
+      <p class="body">{hero.body}</p>
+      <div class="ctas">
+        <a href={hero.primary.href} class="pbtn">{hero.primary.label} <span class="ar"><Arrow /></span></a>
+        <a href={hero.secondary.href} class="gbtn">{hero.secondary.label}</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud gc hide-m" data-hud>
+    <div class="hud-top">
+      <span class="eb" style="color:var(--mut)">{hero.hud.title}</span>
+      <span class="chip" style="height:24px">{hero.hud.chip}</span>
+    </div>
+    <div class="bar"><div class="hatch fill" data-bar></div></div>
+    <ol>
+      {
+        hero.hud.steps.map((s, i) => (
+          <li data-step data-state={i < 2 ? 'done' : i === 2 ? 'cur' : 'todo'}>
+            <i class="g" aria-hidden="true" />
+            <span class="eb n">0{i + 1}</span>
+            <span class="t">{s}</span>
+            <span class="eb s" data-status>{i < 2 ? 'ok' : i === 2 ? 'em curso' : '—'}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    container-type: size;
+    height: clamp(640px, 100svh, 1080px);
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  /* Placement lives here, once: cover the hero, bottom-aligned, with the peak
+     (51.6% across the source) pulled to 58% of the hero width when the crop
+     allows. The script reads the resulting box instead of recomputing it. */
+  .hero :global(picture) {
+    display: none;
+  }
+  :global([data-theme='dark']) .hero :global([data-photo='dark']),
+  :global([data-theme='light']) .hero :global([data-photo='light']) {
+    display: block;
+  }
+  .hero :global(.photo) {
+    --dw: max(100cqw, 177.78cqh);
+    position: absolute;
+    bottom: 0;
+    left: clamp(100cqw - var(--dw), 58cqw - 0.516 * var(--dw), 0px);
+    width: var(--dw);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 2400 / 1350;
+    user-select: none;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .fade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      0deg,
+      rgba(var(--bgrgb), 0.94) 0%,
+      rgba(var(--bgrgb), 0.55) 30%,
+      rgba(var(--bgrgb), 0) 58%
+    );
+  }
+
+  /* Sight and reticle share one anatomy: ring, cross, tag. */
+  .sight,
+  .reticle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    translate: -999px -999px;
+    pointer-events: none;
+  }
+  .sight {
+    z-index: 4;
+    opacity: 0;
+    --c: var(--sig);
+  }
+  .reticle {
+    z-index: 2;
+    --c: var(--cx);
+  }
+  .sight i,
+  .reticle i {
+    position: absolute;
+    display: block;
+  }
+  .ring {
+    left: -22px;
+    top: -22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--c);
+  }
+  .h {
+    left: -34px;
+    top: 0;
+    width: 68px;
+    height: 1px;
+    background: var(--c);
+  }
+  .v {
+    left: 0;
+    top: -34px;
+    width: 1px;
+    height: 68px;
+    background: var(--c);
+  }
+  .reticle .ring {
+    left: -24px;
+    top: -24px;
+    width: 48px;
+    height: 48px;
+  }
+  .reticle .leader {
+    left: 24px;
+    top: 24px;
+    width: 56px;
+    height: 1px;
+    background: var(--c);
+    transform-origin: left;
+    rotate: 35deg;
+  }
+  .sight .tagn {
+    position: absolute;
+    left: 30px;
+    top: 26px;
+  }
+  .reticle .tagn {
+    position: absolute;
+    left: 70px;
+    top: 50px;
+  }
+  .pulse {
+    animation: ringp 2.6s ease-in-out infinite;
+  }
+  @keyframes ringp {
+    50% {
+      scale: 1.18;
+      opacity: 0.5;
+    }
+  }
+
+  .frame {
+    position: absolute;
+    inset: 24px;
+    border: 1px solid var(--line);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .tags {
+    position: absolute;
+    top: 112px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tags-l {
+    left: var(--gutter);
+    align-items: flex-start;
+  }
+  .tags-r {
+    right: var(--gutter);
+    align-items: flex-end;
+  }
+  .band {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    width: 30%;
+    height: 72px;
+    border-left: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    z-index: 1;
+  }
+
+  .title {
+    position: absolute;
+    left: var(--gutter);
+    bottom: var(--gutter);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: calc(100% - 2 * var(--gutter) - 420px);
+  }
+  h1 {
+    margin: 0;
+    font-weight: 300;
+    font-size: clamp(60px, 9.4vw, 150px);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: var(--ink);
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .lead {
+    margin: 0;
+    padding: 5px 9px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 18px;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .body {
+    margin: 0;
+    max-width: 470px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink);
+    opacity: 0.82;
+  }
+  .ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .bw {
+    display: inline-block;
+    animation: bw 1.2s var(--ease) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes bw {
+    from {
+      opacity: 0;
+      filter: blur(16px);
+      translate: 0 20px;
+    }
+  }
+
+  .hud {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--gutter);
+    width: 380px;
+    z-index: 3;
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bar {
+    position: relative;
+    height: 6px;
+    background: var(--chipbg);
+    border: 1px solid var(--line);
+  }
+  .fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--sig);
+    clip-path: inset(0 50% 0 0);
+    transition: clip-path 0.8s var(--ease);
+  }
+  .hud ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .hud li {
+    display: grid;
+    grid-template-columns: 22px 28px minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+    transition: opacity 0.5s var(--ease);
+    --c: var(--sig);
+  }
+  .hud li[data-state='todo'] {
+    opacity: 0.5;
+    --c: var(--mut2);
+  }
+  .n {
+    color: var(--mut2);
+  }
+  .t {
+    font-size: 15px;
+  }
+  .s {
+    color: var(--c);
+  }
+  /* Status marks drawn in CSS: filled square done, wedge current, hollow square to do. */
+  .g {
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--c);
+    background: var(--c);
+  }
+  li[data-state='cur'] .g {
+    border: 0;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  li[data-state='todo'] .g {
+    background: transparent;
+  }
+
+  @media (max-width: 1180px) {
+    .title {
+      max-width: calc(100% - 2 * var(--gutter));
+    }
+    .hud {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .title {
+      bottom: 48px;
+      gap: 20px;
+    }
+    .lead {
+      font-size: 16px;
+    }
+    .body {
+      font-size: 16px;
+    }
+    .frame {
+      inset: 12px;
+    }
+    .cx,
+    .sight .tagn,
+    .reticle .tagn {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { initHero } from '../scripts/hero';
+  const el = document.querySelector<HTMLElement>('[data-hero]');
+  if (el) initHero(el);
+</script>

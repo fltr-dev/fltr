@@ -1,45 +1,50 @@
 /**
- * Hero: the left of the photo redrawn as live ASCII that dissolves toward the
- * peak through a Bayer 4×4 dither; a sight follows the cursor (or sweeps by
- * itself on touch) and turns the clean photo into characters where it passes.
+ * Hero: the photo stays clean; the ASCII lives in the sky and hugs the
+ * mountain. Every sky cell knows its distance to the real skyline (extracted
+ * from the photo by scripts/skyline.mjs), and that distance sets what it shows:
+ * dense '#' against the ridge, dot blocks further out, nothing in open sky,
+ * with a Bayer 4×4 threshold doing the dissolve.
  *
- * Layers, bottom to top: <img> (the LCP element, placed by CSS) → mask canvas
- * (opaque cells behind the ASCII, drawn once per build) → ASCII canvas (glyphs,
- * blitted from a pre-rendered atlas every other frame).
+ * It moves on its own: the frontier breathes with slow noise and a ping
+ * leaves the contour every few seconds. A sight follows the pointer (or
+ * sweeps by itself on touch): in the sky it pulls more blocks out, over the
+ * mountain it turns the photo into characters.
  */
+import skyline from '../assets/hero/skyline.json';
 
 const RAMP = ' .:-=+*#%@';
-const DENSE = '@%#*+=%#@';
+const HASH = RAMP.indexOf('#');
+const DOTS = RAMP.length; // extra atlas column: a dot-matrix block
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const PEAK = [0.516, 0.207];
 const CW = 7;
 const CH = 11;
 const FONT = '10.5px "Geist Mono Variable", ui-monospace, monospace';
-const INTRO_MS = 2200;
+const INTRO_MS = 1800;
+const PING_MS = 5200;
 
 type Theme = 'dark' | 'light';
 
-// Six ink buckets: shadow → highlight, then the signal colour for "hot" cells.
+// Ink rows: far dots · mid dots · ridge '#' · bright '#' · ping · sight-over-rock.
 const INK: Record<Theme, string[]> = {
   dark: [
-    'rgba(200,212,235,.38)',
-    'rgba(214,224,242,.26)',
-    'rgba(222,230,245,.45)',
-    'rgba(232,238,250,.66)',
-    'rgba(244,247,252,.9)',
+    'rgba(160,180,240,.34)',
+    'rgba(186,202,250,.55)',
+    'rgba(214,226,255,.74)',
+    'rgba(240,245,255,.95)',
+    'rgba(175,192,255,1)',
     'rgba(175,192,255,1)',
   ],
   light: [
-    'rgba(40,52,92,.42)',
-    'rgba(40,52,92,.2)',
-    'rgba(40,52,92,.34)',
-    'rgba(30,42,82,.55)',
-    'rgba(20,30,70,.8)',
+    'rgba(30,48,110,.28)',
+    'rgba(30,48,110,.46)',
+    'rgba(20,34,90,.68)',
+    'rgba(11,18,60,.9)',
+    'rgba(42,68,240,1)',
     'rgba(42,68,240,1)',
   ],
 };
-const CELL_BG: Record<Theme, string> = { dark: '#070A10', light: '#EEF1F6' };
-const HOT = 5;
+const PING = 4;
+const SIGHT = 5;
 
 function hash2(x: number, y: number) {
   let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
@@ -47,29 +52,42 @@ function hash2(x: number, y: number) {
   h ^= h >>> 16;
   return (h >>> 0) / 4294967295;
 }
+function vnoise(x: number, y: number) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi);
+  const b = hash2(xi + 1, yi);
+  const c = hash2(xi, yi + 1);
+  const d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
 function sstep(a: number, b: number, x: number) {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 }
+const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
 const pad4 = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, '0');
 
-interface Grid {
+interface Field {
   W: number;
   H: number;
-  n: number;
-  /** 0 empty · 1 ASCII zone · 3 photo zone (only drawn under the sight) */
-  kind: Uint8Array;
-  /** resolved glyph index into RAMP */
-  fin: Uint8Array;
-  lum: Float32Array;
-  /** per-cell reveal delay, 0..1 of the intro */
-  delay: Float32Array;
-  x: Float32Array;
-  y: Float32Array;
+  cols: number;
+  rows: number;
+  reach: number;
+  /** distance (px) from each sky cell to the mountain; -1 on the mountain */
+  dist: Float32Array;
+  /** halo strength by position: heavier on the peak's left flank */
+  weight: Float32Array;
+  /** glyph each mountain cell resolves to under the sight */
+  rock: Uint8Array;
+  peak: { x: number; y: number };
 }
 
 export function initHero(root: HTMLElement) {
-  const maskCv = root.querySelector<HTMLCanvasElement>('[data-mask]')!;
   const cv = root.querySelector<HTMLCanvasElement>('[data-ascii]')!;
   const sight = root.querySelector<HTMLElement>('[data-sight]')!;
   const coord = root.querySelector<HTMLElement>('[data-coord]')!;
@@ -77,7 +95,7 @@ export function initHero(root: HTMLElement) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const theme = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
-  let grid: Grid | null = null;
+  let F: Field | null = null;
   let atlas: HTMLCanvasElement | null = null;
   let ctx: CanvasRenderingContext2D | null = null;
   let dpr = 1;
@@ -92,18 +110,10 @@ export function initHero(root: HTMLElement) {
 
   const activeImg = () => root.querySelector<HTMLImageElement>(`[data-photo="${theme()}"] img`);
 
-  function sizeCanvas(c: HTMLCanvasElement, W: number, H: number) {
-    c.width = Math.round(W * dpr);
-    c.height = Math.round(H * dpr);
-    const x = c.getContext('2d')!;
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return x;
-  }
-
-  /** One row per ink bucket, one column per RAMP glyph, at device resolution. */
+  /** One row per ink, one column per RAMP glyph plus the dot block. */
   function buildAtlas(t: Theme) {
     const a = document.createElement('canvas');
-    a.width = Math.ceil(RAMP.length * CW * dpr);
+    a.width = Math.ceil((DOTS + 1) * CW * dpr);
     a.height = Math.ceil(INK[t].length * CH * dpr);
     const c = a.getContext('2d')!;
     c.scale(dpr, dpr);
@@ -112,6 +122,8 @@ export function initHero(root: HTMLElement) {
     INK[t].forEach((col, row) => {
       c.fillStyle = col;
       for (let g = 1; g < RAMP.length; g++) c.fillText(RAMP[g], g * CW, row * CH + 1);
+      // 3×4 grid of 1px dots: tiled across cells it reads as a dot-matrix square.
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) c.fillRect(DOTS * CW + 1 + i * 2, row * CH + 2 + j * 2, 1, 1);
     });
     return a;
   }
@@ -129,7 +141,6 @@ export function initHero(root: HTMLElement) {
     const W = root.clientWidth;
     const H = root.clientHeight;
     if (!W || !H) return;
-    const t = theme();
     dpr = Math.min(2, window.devicePixelRatio || 1);
 
     // Where CSS put the photo, in hero coordinates.
@@ -140,72 +151,82 @@ export function initHero(root: HTMLElement) {
     const dw = ir.width;
     const dh = ir.height;
 
-    // Sample the photo at 70% scale for density and the ASCII mask.
-    const k = 0.7;
+    // Skyline in hero pixels, one sample per cell column.
+    const cols = Math.ceil(W / CW);
+    const rows = Math.ceil(H / CH);
+    const sky = new Float32Array(cols);
+    const n = skyline.y.length;
+    let peak = { x: 0, y: Infinity };
+    for (let c = 0; c < cols; c++) {
+      const u = (c * CW + CW / 2 - ox) / dw;
+      const s = Math.min(n - 1, Math.max(0, Math.round(u * (n - 1))));
+      sky[c] = oy + skyline.y[s] * dh;
+      if (sky[c] < peak.y) peak = { x: c * CW + CW / 2, y: sky[c] };
+    }
+
+    // Distance from each sky cell to the nearest mountain point: in column c'
+    // that point is the skyline, or the cell's own row once it is below it.
+    const reach = Math.max(160, H * 0.28);
+    const span = Math.ceil(reach / CW);
+    const dist = new Float32Array(cols * rows);
+    const weight = new Float32Array(cols * rows);
+    for (let r = 0; r < rows; r++) {
+      const y = r * CH + CH / 2;
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        if (y >= sky[c]) {
+          dist[i] = -1;
+          continue;
+        }
+        let best = Infinity;
+        for (let k = Math.max(0, c - span); k <= Math.min(cols - 1, c + span); k++) {
+          const dx = (k - c) * CW;
+          const dy = Math.max(0, sky[k] - y);
+          const d = dx * dx + dy * dy;
+          if (d < best) best = d;
+        }
+        dist[i] = Math.sqrt(best);
+        const x = c * CW;
+        // Full strength on the left flank, lighter to the right, and the main
+        // peak outweighs the far ranges.
+        const side = 0.5 + 0.5 * sstep(peak.x + W * 0.12, peak.x - W * 0.04, x);
+        const near = 0.55 + 0.45 * Math.exp(-(((x - peak.x) / (W * 0.32)) ** 2));
+        weight[i] = side * near;
+      }
+    }
+
+    // Rock glyphs for the sight, from the photo's luminance.
+    const k = 0.5;
     const w = Math.ceil(W * k);
     const h = Math.ceil(H * k);
     const off = document.createElement('canvas');
     off.width = w;
     off.height = h;
     const oc = off.getContext('2d', { willReadFrequently: true })!;
-    oc.fillStyle = CELL_BG[t];
-    oc.fillRect(0, 0, w, h);
     oc.drawImage(img, ox * k, oy * k, dw * k, dh * k);
     const data = oc.getImageData(0, 0, w, h).data;
-
-    const cols = Math.ceil(W / CW);
-    const rows = Math.ceil(H / CH);
-    const n = cols * rows;
-    const g: Grid = {
-      W,
-      H,
-      n,
-      kind: new Uint8Array(n),
-      fin: new Uint8Array(n),
-      lum: new Float32Array(n),
-      delay: new Float32Array(n),
-      x: new Float32Array(n),
-      y: new Float32Array(n),
-    };
-    const narrow = W < 900;
-
+    const lt = theme() === 'light';
+    const rock = new Uint8Array(cols * rows);
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const i = r * cols + c;
-        const px = c * CW + CW / 2;
-        const py = r * CH + CH / 2;
-        g.x[i] = c * CW;
-        g.y[i] = r * CH;
-        const q = (Math.min(h - 1, Math.floor(py * k)) * w + Math.min(w - 1, Math.floor(px * k))) * 4;
+        const q = (Math.min(h - 1, Math.floor((r * CH + CH / 2) * k)) * w + Math.min(w - 1, Math.floor((c * CW + CW / 2) * k))) * 4;
         const l = (data[q] * 0.3 + data[q + 1] * 0.59 + data[q + 2] * 0.11) / 255;
-        const d = Math.min(1, (t === 'light' ? 1 - l : l) * 1.15);
-        if (d <= 0.12) continue;
-        const b = (BAYER[(r & 3) * 4 + (c & 3)] + 0.5) / 16;
-        // Wide: ASCII on the left, dithering out toward the peak. Narrow: ASCII
-        // on top, dithering out toward the title.
-        const ascii = narrow ? sstep(0.72, 0.42, py / H) > b : sstep(0.66, 0.36, px / W) > b;
-        g.kind[i] = ascii ? 1 : 3;
-        g.lum[i] = d;
-        g.fin[i] = Math.min(9, Math.floor(Math.pow(d, 0.85) * 11));
-        g.delay[i] = 0.05 + 0.55 * (px / W) + 0.3 * hash2(c + 911, r + 377);
+        const d = Math.min(1, (lt ? 1 - l : l) * 1.4);
+        rock[r * cols + c] = Math.min(9, Math.floor(Math.pow(d, 0.8) * 11));
       }
     }
 
-    // Opaque backing under the ASCII cells, drawn once.
-    const mc = sizeCanvas(maskCv, W, H);
-    mc.fillStyle = CELL_BG[t];
-    mc.beginPath();
-    for (let i = 0; i < n; i++) if (g.kind[i] === 1) mc.rect(g.x[i], g.y[i], CW, CH);
-    mc.fill();
-
-    ctx = sizeCanvas(cv, W, H);
-    atlas = buildAtlas(t);
-    grid = g;
-    reticle.style.translate = `${(ox + PEAK[0] * dw).toFixed(1)}px ${(oy + PEAK[1] * dh + 8).toFixed(1)}px`;
+    ctx = cv.getContext('2d')!;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    atlas = buildAtlas(theme());
+    F = { W, H, cols, rows, reach, dist, weight, rock, peak };
+    reticle.style.translate = `${peak.x.toFixed(1)}px ${(peak.y + 8).toFixed(1)}px`;
 
     if (reduce) {
       cur.a = 0;
-      draw(Infinity);
+      draw(INTRO_MS * 3);
     } else if (!t0) {
       t0 = performance.now();
     }
@@ -218,67 +239,81 @@ export function initHero(root: HTMLElement) {
   }
 
   function draw(ms: number) {
-    const g = grid;
-    if (!g || !ctx || !atlas) return;
-    const p = Math.min(1, ms / INTRO_MS);
-    const band = ((ms * 0.00009) % 1.7) - 0.35;
+    const f = F;
+    if (!f || !ctx || !atlas) return;
+    const { cols, rows, dist, weight, rock, reach } = f;
+    // The halo grows out of the ridge on load.
+    const grow = 0.08 + 0.92 * easeOut(Math.min(1, ms / INTRO_MS));
+    const ts = ms * 0.00018;
+    // Ping: a ring that leaves the contour and fades as it travels out.
+    const pp = (((ms - INTRO_MS) % PING_MS) + PING_MS) % PING_MS / PING_MS;
+    const pingD = !reduce && ms > INTRO_MS ? pp * reach * 1.15 : -999;
+    const pingA = 1 - pp;
     const R = mouse ? 130 : 96;
     const act = cur.a;
-    ctx.clearRect(0, 0, g.W, g.H);
+    const flick = Math.floor(ms / 120);
+    ctx.clearRect(0, 0, f.W, f.H);
 
-    for (let i = 0; i < g.n; i++) {
-      const kd = g.kind[i];
-      if (!kd) continue;
-      const x = g.x[i];
-      const y = g.y[i];
-      const dx = x + CW / 2 - cur.x;
-      const dy = y + CH / 2 - cur.y;
-      const d2 = dx * dx + dy * dy;
-      const near = act > 0.05 && d2 < R * R;
+    for (let r = 0; r < rows; r++) {
+      const y = r * CH;
+      // Presence is decided per 2×2 block, so the halo reads in chunks.
+      const br = r >> 1;
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        const x = c * CW;
+        const dx = x + CW / 2 - cur.x;
+        const dy = y + CH / 2 - cur.y;
+        const d2 = dx * dx + dy * dy;
+        const near = act > 0.05 && d2 < R * R ? Math.pow(1 - Math.sqrt(d2) / R, 1.3) * act : 0;
+        const d = dist[i];
 
-      if (kd === 3) {
-        if (!near || p < 0.6 || !g.fin[i]) continue;
-        const f = Math.pow(1 - Math.sqrt(d2) / R, 1.2) * act;
-        if (f <= 0.04) continue;
-        ctx.globalAlpha = Math.min(1, f * 1.1);
-        blit(g.fin[i], HOT, x, y);
-        ctx.globalAlpha = 1;
-        continue;
-      }
-
-      let gi = g.fin[i];
-      let b: number;
-      if (p < g.delay[i]) {
-        gi = RAMP.indexOf(DENSE[(Math.random() * DENSE.length) | 0]);
-        b = 2;
-      } else {
-        const l = g.lum[i];
-        b = l < 0.22 ? 1 : l < 0.45 ? 2 : l < 0.7 ? 3 : 4;
-        const dd = (x / g.W) * 0.65 + (y / g.H) * 0.35;
-        let hot = Math.abs(dd - band) < 0.018 || Math.random() < 0.003;
-        if (near && Math.random() < (1 - Math.sqrt(d2) / R) * 0.9 * act) hot = true;
-        if (hot) {
-          gi = 3 + ((Math.random() * 7) | 0);
-          b = HOT;
+        if (d < 0) {
+          // Mountain: clean photo, except under the sight.
+          if (near > 0.06 && rock[i] && ms > INTRO_MS * 0.6) {
+            ctx.globalAlpha = Math.min(1, near * 1.2);
+            blit(rock[i], SIGHT, x, y);
+            ctx.globalAlpha = 1;
+          }
+          continue;
         }
-        if (!gi) continue;
+
+        const bc = c >> 1;
+        const b = (BAYER[(br & 3) * 4 + (bc & 3)] + 0.5) / 16;
+        const fall = Math.exp(-d / (reach * 0.42 * grow));
+        const breathe = reduce ? 0 : vnoise(bc * 0.18 + ts, br * 0.3 - ts * 0.7) - 0.5;
+        // The ping only lights blocks inside the halo, so it reads as a pulse
+        // through it rather than a second outline floating in open sky.
+        const ring = pingD > 0 && fall > 0.12 ? Math.max(0, 1 - Math.abs(d - pingD) / 18) * pingA : 0;
+        let v = Math.pow(fall, 0.7) * weight[i] * 1.15 + breathe * 0.32 * fall + ring * 0.22 + near * 0.6;
+        // Floor: open sky stays empty instead of filling with a faint dot grid.
+        v = (v - 0.14) / 0.86;
+        if (v <= b) continue;
+
+        if (ring > 0.5) {
+          blit(hash2(c + flick, r) < 0.8 ? HASH : 4 + ((hash2(c, r + flick) * 3) | 0), PING, x, y);
+        } else if (v > 0.6) {
+          blit(HASH, v > 0.82 ? 3 : 2, x, y);
+        } else if (v > 0.32) {
+          blit(DOTS, 1, x, y);
+        } else {
+          blit(DOTS, 0, x, y);
+        }
       }
-      blit(gi, b, x, y);
     }
   }
 
   function tick(t: number) {
     raf = 0;
-    if (!visible || !grid) return;
+    if (!visible || !F) return;
     let tx: number, ty: number, ta: number;
     if (mouse) {
       tx = mouse.x;
       ty = mouse.y;
       ta = 1;
     } else {
-      // No pointer: the sight sweeps the ridge on its own.
-      tx = grid.W * 0.6 + Math.sin(t * 0.00035) * grid.W * 0.16;
-      ty = grid.H * 0.42 + Math.cos(t * 0.00047) * grid.H * 0.07;
+      // No pointer: the sight walks the ridge on its own.
+      tx = F.peak.x + Math.sin(t * 0.00035) * F.W * 0.18;
+      ty = F.peak.y + F.H * 0.2 + Math.cos(t * 0.00047) * F.H * 0.08;
       ta = 0.55;
     }
     if (!cur.init) {
@@ -296,7 +331,7 @@ export function initHero(root: HTMLElement) {
       lastCoord = t;
       coord.textContent = `X ${pad4(cur.x)} · Y ${pad4(cur.y)}`;
     }
-    // Glyphs at half rate: plenty for flicker, half the fill cost.
+    // Glyphs at half rate: plenty for the motion, half the fill cost.
     if (frame++ % 2 === 0) draw(t - t0);
     start();
   }

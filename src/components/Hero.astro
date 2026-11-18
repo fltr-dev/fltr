@@ -22,7 +22,6 @@ const pic = {
       display:none image is never fetched, so a visitor downloads one. */}
   <Picture src={heroDark} {...pic} pictureAttributes={{ 'data-photo': 'dark' }} />
   <Picture src={heroLight} {...pic} pictureAttributes={{ 'data-photo': 'light' }} />
-  <canvas class="layer" data-mask aria-hidden="true"></canvas>
   <canvas class="layer" data-ascii aria-hidden="true"></canvas>
   <div class="fade" aria-hidden="true"></div>
 
@@ -93,7 +92,7 @@ const pic = {
   }
 
   /* Placement lives here, once: cover the hero, bottom-aligned, with the peak
-     (51.6% across the source) pulled to 58% of the hero width when the crop
+     (49.9% across the source, per skyline.json) pulled to 58% of the hero width when the crop
      allows. The script reads the resulting box instead of recomputing it. */
   .hero :global(picture) {
     display: none;
@@ -106,7 +105,7 @@ const pic = {
     --dw: max(100cqw, 177.78cqh);
     position: absolute;
     bottom: 0;
-    left: clamp(100cqw - var(--dw), 58cqw - 0.516 * var(--dw), 0px);
+    left: clamp(100cqw - var(--dw), 58cqw - 0.499 * var(--dw), 0px);
     width: var(--dw);
     max-width: none;
     height: auto;

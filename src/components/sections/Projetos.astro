@@ -148,10 +148,11 @@ const total = String(p.items.length).padStart(2, '0');
     gap: 6px;
     margin-left: 8px;
   }
-  /* 8px visible pill inside a 24px hit area. */
+  /* A 28px pill in a fixed 36×24 hit area; the clip shows 8px of it until selected,
+     so nothing animates layout. */
   .dot {
     position: relative;
-    width: 24px;
+    width: 36px;
     height: 24px;
     padding: 0;
     border: 0;
@@ -161,19 +162,16 @@ const total = String(p.items.length).padStart(2, '0');
   .dot::before {
     content: '';
     position: absolute;
-    left: 8px;
+    left: 4px;
     top: 8px;
-    width: 8px;
+    width: 28px;
     height: 8px;
-    border-radius: 999px;
     background: var(--line2);
-    transition: width 0.5s var(--ease), background-color 0.5s var(--ease);
-  }
-  .dot[aria-selected='true'] {
-    width: 44px;
+    clip-path: inset(0 20px 0 0 round 999px);
+    transition: clip-path 0.5s var(--ease), background-color 0.5s var(--ease);
   }
   .dot[aria-selected='true']::before {
-    width: 28px;
+    clip-path: inset(0 round 999px);
     background: var(--ink);
   }
 

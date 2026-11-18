@@ -27,3 +27,6 @@ coverage/
 .DS_Store
 Thumbs.db
 *.log
+
+# Referências de design (prints de terceiros — repositório é público)
+referencias/

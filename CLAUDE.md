@@ -1,28 +1,31 @@
-# fltr
+# FLTR
 
-Repositório novo — ainda sem código nem commits. Preencha as seções abaixo conforme o
-projeto tomar forma; o que estiver desatualizado aqui atrapalha mais do que ajuda.
+Site de uma página da FLTR (`fltr.com.br`). O que estiver desatualizado aqui atrapalha
+mais do que ajuda.
 
 ## Stack
 
-_A definir._ Ao criar a primeira estrutura do projeto, registre aqui: linguagem, gerenciador
-de pacotes, framework e alvo de execução.
+Astro 7 + TypeScript strict, npm, sem framework de UI. Efeitos em Canvas 2D e CSS.
+Deploy na Vercel pela integração com o Git (cada push gera um preview; `main` vai para
+produção). Produto e restrições em `PRODUCT.md`.
 
 ## Comandos
 
-_A definir._ Registre aqui os comandos reais do projeto (build, test, lint, dev) assim que
-existirem, para que possam ser executados sem adivinhação.
+- `npm run dev` — servidor de desenvolvimento
+- `npm run build` — build de produção em `dist/`
+- `npm run preview` — serve o build
+- `npm run capture` — screenshots desktop/mobile via playwright-core (Edge)
 
 ## Convenções
 
 - Mensagens de commit e nomes de branch em inglês; documentação interna e conversa
   em português.
-- **Exceção — superfícies públicas em inglês.** O site é só em inglês (o i18n foi
-  removido), e o `README.md` da raiz acompanha, com `README.pt-BR.md` ao lado. O
-  GitHub só renderiza o README da raiz na página do repositório, e quem chega ali
-  vem de uma landing em inglês. Editou um dos dois READMEs, edite o outro na mesma
-  passada — eles não têm nenhum mecanismo que force a paridade.
-- Não commitar `*.local.json` nem `.scratch/` (veja `.gitignore`).
+- **O site é em português do Brasil** (decisão do redesign V5/V6). O `README.md` da
+  raiz segue em inglês, com `README.pt-BR.md` ao lado, porque o GitHub só renderiza o
+  da raiz. Editou um dos dois READMEs, edite o outro na mesma passada — nada força a
+  paridade.
+- Não commitar `*.local.json`, `.scratch/` nem `referencias/` (prints de terceiros; o
+  repositório é público).
 
 ## Agent skills
 

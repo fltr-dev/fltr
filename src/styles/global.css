@@ -304,3 +304,165 @@ a {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ─── Sections ────────────────────────────────────────────────────────── */
+html {
+  scroll-padding-top: 96px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.sec {
+  position: relative;
+  padding: 120px 0;
+  background-color: var(--bg);
+  background-image: var(--grid);
+  background-size: 48px 48px;
+}
+.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 20px;
+}
+.sec-head {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sec-tag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-tag .hatch {
+  width: 64px;
+  height: 14px;
+  border-radius: 3px;
+}
+.h2 {
+  margin: 0;
+  font-weight: 300;
+  font-size: clamp(42px, 5.2vw, 78px);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.txt {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--body);
+  text-wrap: pretty;
+}
+/* Unconfirmed fact: visible, dashed, never mistaken for a claim. */
+.ph {
+  color: var(--mut);
+  border-bottom: 1px dashed var(--line2);
+}
+.tagd {
+  align-self: flex-start;
+  outline: 1px dashed rgba(214, 224, 245, 0.45);
+  outline-offset: -1px;
+  background: rgba(20, 35, 63, 0.7);
+}
+.clip {
+  overflow: hidden;
+}
+/* Dashed footnote band under a block. */
+.band-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-radius: 18px;
+  border: 1px dashed var(--line2);
+  color: var(--mut);
+}
+.band-note > * {
+  background: var(--bg);
+  padding: 2px 4px;
+}
+
+/* Pointer spotlight on glass cards; --sx/--sy set by Page's script. */
+.spot::before,
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.spot::before {
+  z-index: 0;
+  background: radial-gradient(420px circle at var(--sx, -600px) var(--sy, -600px), rgba(var(--spot), 0.14), transparent 60%);
+}
+.spot::after {
+  z-index: 2;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--sx, -600px) var(--sy, -600px), rgba(var(--spot), 0.75), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.spot > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Toggle chip: a real checkbox or radio wearing a chip. */
+label.tog {
+  position: relative;
+  cursor: pointer;
+  height: auto;
+  min-height: 38px;
+  padding: 9px 14px;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: normal;
+  letter-spacing: 0.04em;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+label.tog:hover {
+  border-color: var(--line2);
+}
+label.tog input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+label.tog:has(:checked) {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+label.tog:has(:focus-visible) {
+  outline: 2px solid var(--sig);
+  outline-offset: 3px;
+}
+
+/* Reveal: only armed when JS runs and motion is allowed (Page's script sets data-rv). */
+.rv {
+  transition: opacity 0.9s var(--ease), translate 0.9s var(--ease), filter 0.9s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+[data-rv] .sec:not(.in) .rv {
+  opacity: 0;
+  translate: 0 28px;
+  filter: blur(12px);
+}
+
+@media (max-width: 900px) {
+  .sec {
+    padding: 88px 0;
+  }
+  .g12 {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+  .g12 > * {
+    grid-column: 1 / -1 !important;
+  }
+}

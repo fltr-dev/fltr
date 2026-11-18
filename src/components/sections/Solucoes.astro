@@ -1,0 +1,128 @@
+---
+import SecHead from '../SecHead.astro';
+import Arrow from '../Arrow.astro';
+import { solucoes as s } from '../../content';
+
+// Bento: 7 + 5 on the first row, three 4s on the second.
+const spans = ['1 / span 7', '8 / span 5', '1 / span 4', '5 / span 4', '9 / span 4'];
+---
+
+<section id="solucoes" class="sec" aria-labelledby="sol-t">
+  <div class="wrap">
+    <div class="rv top">
+      <SecHead n={s.n} label={s.label} title={s.title} id="sol-t" />
+      <p class="txt">{s.body}</p>
+    </div>
+    <div class="g12 grid">
+      {
+        s.items.map((it, i) => (
+          <article class="gc clip spot rv card" style={`grid-column:${spans[i]};--d:${[0, 100, 160, 220, 280][i]}ms`}>
+            <div class="card-top">
+              <span class="chip">0{i + 1}</span>
+              <span class="hatch" aria-hidden="true" />
+            </div>
+            <pre aria-hidden="true">{it.art.join('\n')}</pre>
+            <div class="card-copy">
+              <h3>{it.title}</h3>
+              <p class="txt">{it.body}</p>
+              <span class="chip ex">{it.ex}</span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <div class="rv eb band-note">
+      <span>{s.note}</span>
+      <a href="#contato" class="more">{s.more} <Arrow /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .top .txt {
+    max-width: 340px;
+  }
+  .grid {
+    margin-top: 56px;
+    row-gap: 20px;
+  }
+  .card {
+    min-height: 300px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 36px;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-top .hatch {
+    width: 88px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  pre {
+    margin: 0;
+    font: 12px/1.25 var(--mono);
+    color: var(--sig);
+    opacity: 0.85;
+    overflow: hidden;
+  }
+  .card-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  h3 {
+    margin: 0;
+    font-weight: 300;
+    font-size: clamp(26px, 2.5vw, 36px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .card-copy .txt {
+    max-width: 440px;
+  }
+  .ex {
+    margin-top: 6px;
+    height: auto;
+    min-height: 30px;
+    padding: 7px 12px;
+    white-space: normal;
+  }
+  .band-note {
+    margin-top: 20px;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    padding-block: 12px;
+    margin-block: -12px;
+    transition: color 0.3s var(--ease);
+  }
+  .more:hover {
+    color: var(--sig);
+  }
+  @media (max-width: 900px) {
+    .grid {
+      margin-top: 40px;
+    }
+    .card {
+      min-height: 0;
+      padding: 24px;
+    }
+  }
+</style>

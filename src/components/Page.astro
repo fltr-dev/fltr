@@ -1,9 +1,54 @@
 ---
 import Nav from './Nav.astro';
 import Hero from './Hero.astro';
+import Footer from './Footer.astro';
+import Diagnostico from './sections/Diagnostico.astro';
+import Solucoes from './sections/Solucoes.astro';
+import Entrega from './sections/Entrega.astro';
+import Projetos from './sections/Projetos.astro';
+import Rota from './sections/Rota.astro';
+import Stack from './sections/Stack.astro';
+import Faq from './sections/Faq.astro';
+import Contato from './sections/Contato.astro';
 ---
 
 <Nav />
 <main>
   <Hero />
+  <Diagnostico />
+  <Solucoes />
+  <Entrega />
+  <Projetos />
+  <Rota />
+  <Stack />
+  <Faq />
+  <Contato />
 </main>
+<Footer />
+
+<script>
+  // Section reveal: armed only with motion allowed, so no-JS and reduced motion see everything.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const root = document.documentElement;
+    root.dataset.rv = '';
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }),
+      { threshold: 0.1 },
+    );
+    document.querySelectorAll('.sec').forEach((s) => io.observe(s));
+  }
+
+  // Spotlight on .spot cards follows the pointer.
+  document.addEventListener('pointermove', (e) => {
+    const el = (e.target as Element).closest?.<HTMLElement>('.spot');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--sx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--sy', `${e.clientY - r.top}px`);
+  });
+</script>

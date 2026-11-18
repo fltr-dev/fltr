@@ -11,14 +11,11 @@
  * mountain it turns the photo into characters.
  */
 import skyline from '../assets/hero/skyline.json';
+import { CH, CW, FONT, RAMP, hash2, sstep, vnoise } from './canvas';
 
-const RAMP = ' .:-=+*#%@';
 const HASH = RAMP.indexOf('#');
 const DOTS = RAMP.length; // extra atlas column: a dot-matrix block
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const CW = 7;
-const CH = 11;
-const FONT = '10.5px "Geist Mono Variable", ui-monospace, monospace';
 const INTRO_MS = 1800;
 const PING_MS = 5200;
 
@@ -40,35 +37,12 @@ const INK: Record<Theme, string[]> = {
     'rgba(20,34,90,.68)',
     'rgba(11,18,60,.9)',
     'rgba(42,68,240,1)',
-    'rgba(42,68,240,1)',
+    'rgba(42,68,240,.55)',
   ],
 };
 const PING = 4;
 const SIGHT = 5;
 
-function hash2(x: number, y: number) {
-  let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967295;
-}
-function vnoise(x: number, y: number) {
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  const xf = x - xi;
-  const yf = y - yi;
-  const u = xf * xf * (3 - 2 * xf);
-  const v = yf * yf * (3 - 2 * yf);
-  const a = hash2(xi, yi);
-  const b = hash2(xi + 1, yi);
-  const c = hash2(xi, yi + 1);
-  const d = hash2(xi + 1, yi + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-function sstep(a: number, b: number, x: number) {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-}
 const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
 const pad4 = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, '0');
 

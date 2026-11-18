@@ -1,0 +1,7 @@
+---
+/** Renders copy, marking every [bracketed] placeholder so it stays visible until replaced. */
+const { text } = Astro.props as { text: string };
+const parts = text.split(/(\[[^\]]+\])/).filter(Boolean);
+---
+
+{parts.map((p) => (p.startsWith('[') ? <span class="ph">{p}</span> : p))}

@@ -1,0 +1,321 @@
+---
+import SecHead from '../SecHead.astro';
+import Txt from '../Txt.astro';
+import Arrow from '../Arrow.astro';
+import { projetos as p } from '../../content';
+const total = String(p.items.length).padStart(2, '0');
+---
+
+<section id="projetos" class="sec" aria-labelledby="proj-t" data-proj>
+  <div class="wrap g12">
+    <div class="rv info">
+      <SecHead n={p.n} label={p.label} title={p.title} id="proj-t" />
+      <div class="count" aria-hidden="true"><span class="big" data-pn>01</span><span class="eb">/ {total}</span></div>
+      {
+        p.items.map((it, i) => (
+          <div class="item" id={`proj-${i}`} role="tabpanel" aria-label={`Projeto 0${i + 1}`} hidden={i > 0} data-item>
+            <h3><Txt text={it.name} /></h3>
+            <dl class="txt">
+              <dt class="eb">Problema</dt>
+              <dd><Txt text={it.problem} /></dd>
+              <dt class="eb">Resultado</dt>
+              <dd><Txt text={it.result} /></dd>
+              <dt class="eb">Stack</dt>
+              <dd class="stk">{it.stack.map((s) => <span class="tagn">{s}</span>)}</dd>
+            </dl>
+          </div>
+        ))
+      }
+      <div class="ctl">
+        <button type="button" class="gbtn sq" data-step="-1" aria-label="Projeto anterior"><span class="flip"><Arrow /></span></button>
+        <button type="button" class="gbtn sq" data-step="1" aria-label="Próximo projeto"><Arrow /></button>
+        <div role="tablist" aria-label="Projetos" class="dots">
+          {
+            p.items.map((_, i) => (
+              <button type="button" role="tab" class="dot" aria-label={`Projeto 0${i + 1}`} aria-controls={`proj-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-dot={i} />
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="stage rv" style="--d:150ms" aria-hidden="true">
+      {
+        p.items.map((it, i) => (
+          <div class="gc clip card" data-card data-pos={i}>
+            <span class="grid-bg" />
+            <span class="hatchb corner" />
+            <span class="tagn file">Arquivo 0{i + 1}</span>
+            <span class="ring" />
+            <span class="v" />
+            <span class="h" />
+            <span class="chip shot">{it.shot}</span>
+            <span class="eb idx">+ {i + 1}/{p.items.length}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="rv eb band-note">
+      <span>{p.more}</span><span>{p.rule}</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .g12 {
+    row-gap: 48px;
+    align-items: center;
+  }
+  .info {
+    grid-column: 1 / span 5;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .big {
+    font-weight: 300;
+    font-size: 56px;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .count .eb {
+    color: var(--mut2);
+  }
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .item[hidden] {
+    display: none;
+  }
+  h3 {
+    margin: 0;
+    font-weight: 300;
+    font-size: 30px;
+    letter-spacing: -0.02em;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    font-size: 15px;
+  }
+  dt,
+  dd {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    padding: 14px 0;
+    color: var(--mut2);
+  }
+  dd {
+    padding: 12px 0;
+  }
+  dt:last-of-type,
+  dd:last-of-type {
+    border-bottom: 1px solid var(--line);
+  }
+  .stk {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ctl {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .sq {
+    width: 50px;
+    padding: 0;
+  }
+  .flip {
+    display: inline-flex;
+    rotate: 180deg;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+    margin-left: 8px;
+  }
+  /* 8px visible pill inside a 24px hit area. */
+  .dot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .dot::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--line2);
+    transition: width 0.5s var(--ease), background-color 0.5s var(--ease);
+  }
+  .dot[aria-selected='true'] {
+    width: 44px;
+  }
+  .dot[aria-selected='true']::before {
+    width: 28px;
+    background: var(--ink);
+  }
+
+  .stage {
+    grid-column: 6 / span 7;
+    position: relative;
+    height: 560px;
+    perspective: 1600px;
+  }
+  .card {
+    position: absolute;
+    inset: auto 0 30px;
+    height: 440px;
+    border-radius: 28px;
+    /* Opaque: stacked glass would show the cards behind through it. */
+    background: linear-gradient(180deg, var(--g1), var(--g2)), var(--bg);
+    transform-origin: 50% 100%;
+    transition: transform 0.8s var(--ease), opacity 0.8s var(--ease), filter 0.8s var(--ease);
+  }
+  .card[data-pos='0'] {
+    z-index: 3;
+  }
+  .card[data-pos='1'] {
+    z-index: 2;
+    transform: translateY(-34px) translateZ(-110px) rotateX(2deg);
+    opacity: 0.72;
+    filter: blur(2px);
+  }
+  .card[data-pos='2'] {
+    z-index: 1;
+    transform: translateY(-68px) translateZ(-220px) rotateX(4deg);
+    opacity: 0.44;
+    filter: blur(4px);
+  }
+  .card > span {
+    position: absolute;
+  }
+  .grid-bg {
+    inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .corner {
+    right: 0;
+    top: 0;
+    width: 40%;
+    height: 64px;
+    border-left: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .file {
+    left: 20px;
+    top: 18px;
+  }
+  .ring {
+    left: 50%;
+    top: 50%;
+    width: 64px;
+    height: 64px;
+    margin: -64px 0 0 -32px;
+    border-radius: 999px;
+    border: 1px solid var(--cx);
+  }
+  .v {
+    left: 50%;
+    top: 50%;
+    width: 1px;
+    height: 96px;
+    margin-top: -80px;
+    background: var(--cx);
+    opacity: 0.5;
+  }
+  .h {
+    left: 50%;
+    top: 50%;
+    width: 96px;
+    height: 1px;
+    margin: -32px 0 0 -48px;
+    background: var(--cx);
+    opacity: 0.5;
+  }
+  .shot {
+    left: 50%;
+    top: 50%;
+    translate: -50% 24px;
+    border-style: dashed;
+    height: 36px;
+  }
+  .idx {
+    left: 20px;
+    bottom: 18px;
+    color: var(--mut2);
+  }
+  .band-note {
+    grid-column: 1 / span 12;
+  }
+  @media (max-width: 900px) {
+    .stage {
+      height: 420px;
+    }
+    .card {
+      height: 340px;
+    }
+    .shot {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-proj]');
+  if (root) {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const num = root.querySelector('[data-pn]')!;
+    const n = items.length;
+    let cur = 0;
+    const show = (i: number, focus = false) => {
+      cur = (i + n) % n;
+      items.forEach((el, k) => (el.hidden = k !== cur));
+      cards.forEach((el, k) => (el.dataset.pos = String((k - cur + n) % n)));
+      dots.forEach((el, k) => {
+        el.setAttribute('aria-selected', String(k === cur));
+        el.tabIndex = k === cur ? 0 : -1;
+      });
+      if (focus) dots[cur].focus();
+      num.textContent = String(cur + 1).padStart(2, '0');
+    };
+    root.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-step],[data-dot],[data-card]');
+      if (!t) return;
+      if (t.dataset.step) show(cur + Number(t.dataset.step));
+      else if (t.dataset.dot) show(Number(t.dataset.dot));
+      else show(cur + 1);
+    });
+    root.querySelector('[role=tablist]')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (k === 'ArrowRight' || k === 'ArrowLeft') {
+        e.preventDefault();
+        show(cur + (k === 'ArrowRight' ? 1 : -1), true);
+      }
+    });
+  }
+</script>

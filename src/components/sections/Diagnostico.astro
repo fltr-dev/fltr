@@ -1,0 +1,230 @@
+---
+import SecHead from '../SecHead.astro';
+import { diagnostico as d } from '../../content';
+---
+
+<section id="diagnostico" class="sec diag" aria-labelledby="diag-t" data-diag>
+  <div class="wrap g12">
+    <div class="intro">
+      <div class="rv head">
+        <SecHead n={d.n} label={d.label} title={d.title} id="diag-t" />
+        <p class="txt">{d.body}</p>
+      </div>
+      <fieldset class="rv syms" style="--d:100ms">
+        <legend class="sr-only">O que acontece hoje na sua operação</legend>
+        {
+          d.symptoms.map((s) => (
+            <label class="chip tog">
+              <input type="checkbox" data-rec={s.rec} />
+              {s.label}
+            </label>
+          ))
+        }
+      </fieldset>
+      <span class="tagn tagd rv">{d.note}</span>
+    </div>
+
+    <div class="rv panel-col" style="--d:150ms">
+      <div class="gc clip panel">
+        <canvas data-meter aria-hidden="true"></canvas>
+        <span class="cx" style="left:10px;top:10px"></span><span class="cx" style="right:10px;top:10px"></span>
+        <div class="read" aria-live="polite">
+          <div class="lvl">
+            <div class="lvl-n">
+              <span class="eb">{d.meter}</span>
+              <span class="num"><span data-lvl>{d.levels[0]}</span><span class="pc">%</span></span>
+            </div>
+            <span class="tagn" data-lvltag>{d.tags[0]}</span>
+          </div>
+          <div class="recs">
+            <span class="eb">{d.start}</span>
+            <div class="recs-list" data-recs><span class="chip">{d.empty}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .diag {
+    padding-top: 130px;
+  }
+  .g12 {
+    row-gap: 48px;
+    align-items: center;
+  }
+  .intro {
+    grid-column: 1 / span 5;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .head .txt {
+    max-width: 400px;
+  }
+  .syms {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .panel-col {
+    grid-column: 7 / span 6;
+  }
+  .panel {
+    border-radius: 28px;
+    min-height: 560px;
+    display: flex;
+    flex-direction: column;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 300px;
+    border-bottom: 1px solid var(--line);
+  }
+  .read {
+    padding: 26px 28px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .lvl {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .lvl-n {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .eb {
+    color: var(--mut);
+  }
+  .num {
+    font-weight: 300;
+    font-size: clamp(56px, 6vw, 88px);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pc {
+    font-size: 0.4em;
+    color: var(--sig);
+  }
+  .recs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+  .recs-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-height: 34px;
+  }
+  .recs-list :global(.chip) {
+    height: 34px;
+    color: var(--ink);
+    border-color: var(--sig);
+  }
+  @media (max-width: 900px) {
+    .diag {
+      padding-top: 96px;
+    }
+    .panel {
+      min-height: 0;
+    }
+    canvas {
+      height: 220px;
+    }
+  }
+</style>
+
+<script>
+  import { CH, CW, RAMP, canvasLoop, fbm, hash2 } from '../../scripts/canvas';
+  import { diagnostico as d } from '../../content';
+
+  const root = document.querySelector<HTMLElement>('[data-diag]');
+  const cv = root?.querySelector<HTMLCanvasElement>('[data-meter]');
+  if (root && cv) {
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    const lvl = root.querySelector('[data-lvl]')!;
+    const tag = root.querySelector('[data-lvltag]')!;
+    const recs = root.querySelector('[data-recs]')!;
+    let target = d.levels[0] / 100;
+    let level = target;
+
+    // Noise when the level is high; a calm line with a signal trace when low.
+    const loop = canvasLoop(cv, ({ ctx, W, H, t, ink }) => {
+      level += (target - level) * (t ? 0.06 : 1);
+      const cols = Math.floor(W / CW);
+      const rows = Math.floor(H / CH);
+      const mid = (rows - 1) / 2;
+      const tt = t * 0.00025;
+      const tick = Math.floor(t / 140);
+      const buckets: number[][] = [[], [], [], []];
+      for (let r = 0; r < rows; r++) {
+        const dy = r - mid;
+        const calm = Math.exp(-(dy * dy) / 1.28) * 0.85;
+        for (let q = 0; q < cols; q++) {
+          const nz = fbm(q / 6 + 91.7 + tt * 2, r / 3.4 + 53.9 - tt);
+          const j = hash2(q * 3 + 217 + tick, r * 5 + tick) - 0.5;
+          const v = Math.max(0, Math.min(0.999, level * (nz * 1.25 + j * 0.5) + (1 - level) * calm));
+          const g = Math.floor(v * 10);
+          if (g) buckets[v < 0.3 ? 0 : v < 0.5 ? 1 : v < 0.7 ? 2 : 3].push(g, q * CW + 4, r * CH + 2);
+        }
+      }
+      ctx.fillStyle = ink.ink;
+      const alpha = ink.light ? [0.2, 0.34, 0.52, 0.78] : [0.24, 0.4, 0.58, 0.8];
+      buckets.forEach((b, i) => {
+        ctx.globalAlpha = alpha[i];
+        for (let k = 0; k < b.length; k += 3) ctx.fillText(RAMP[b[k]], b[k + 1], b[k + 2]);
+      });
+      const la = Math.pow(1 - level, 3);
+      if (la > 0.02) {
+        const y = Math.round(mid * CH + CH / 2 + 2);
+        ctx.fillStyle = ink.sig;
+        ctx.globalAlpha = la * 0.3;
+        ctx.fillRect(0, y - 4, W, 9);
+        ctx.globalAlpha = la;
+        ctx.fillRect(0, y, W, 1);
+      }
+    });
+
+    root.addEventListener('change', () => {
+      const on = boxes.filter((b) => b.checked);
+      const n = on.length;
+      target = d.levels[n] / 100;
+      lvl.textContent = String(d.levels[n]);
+      tag.textContent = d.tags[n];
+      const tally = new Map<string, number>();
+      on.forEach((b) => tally.set(b.dataset.rec!, (tally.get(b.dataset.rec!) ?? 0) + 1));
+      const top = [...tally].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => t);
+      recs.replaceChildren(
+        ...(top.length ? top : [d.empty]).map((t) => {
+          const s = document.createElement('span');
+          s.className = 'chip';
+          s.textContent = t;
+          return s;
+        }),
+      );
+      loop.poke();
+    });
+  }
+</script>

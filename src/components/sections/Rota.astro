@@ -1,0 +1,157 @@
+---
+import SecHead from '../SecHead.astro';
+import Txt from '../Txt.astro';
+import { rota as r } from '../../content';
+
+// Elevation profile, base camp at left, summit near the right edge.
+const pts = [
+  [0, 360], [72, 328], [144, 320], [216, 280], [288, 288], [360, 248], [408, 240], [480, 200], [552, 208],
+  [624, 168], [696, 160], [744, 144], [816, 120], [888, 128], [960, 80], [1032, 64], [1104, 40], [1200, 80],
+];
+const line = pts.map((p) => p.join(',')).join(' ');
+const camps = [pts[1], pts[6], pts[11], pts[16]];
+const ticks = Array.from({ length: 24 }, (_, i) => i * 50);
+---
+
+<section id="rota" class="sec" aria-labelledby="rota-t">
+  <div class="wrap">
+    <div class="rv top">
+      <SecHead n={r.n} label={r.label} title={r.title} id="rota-t" />
+      <div class="chips">
+        <span class="chip">Etapas <b>{String(r.steps.length).padStart(2, '0')}</b></span>
+        <span class="chip">Ciclo <b><Txt text={r.cycle} /></b></span>
+      </div>
+    </div>
+
+    <div class="rv prof">
+      <svg viewBox="0 0 1200 400" role="img" aria-label={r.alt}>
+        <defs>
+          <pattern id="rota-h" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--hatch)" stroke-width="1"></line>
+          </pattern>
+        </defs>
+        <polygon points={`${line} 1200,400 0,400`} fill="url(#rota-h)" opacity=".55"></polygon>
+        {ticks.map((x) => <line x1={x} y1="386" x2={x} y2="400" stroke="var(--line2)" />)}
+        <polyline class="route" pathLength="1" points={line}></polyline>
+        {
+          camps.map(([x, y]) => (
+            <g>
+              <line x1={x} y1={y} x2={x} y2="400" stroke="var(--line2)" stroke-dasharray="3 5" />
+              <circle cx={x} cy={y} r="9" fill="var(--bg)" stroke="var(--sig)" stroke-width="1.5" />
+              <circle cx={x} cy={y} r="3" fill="var(--sig)" />
+              <line x1={x - 20} y1={y} x2={x + 20} y2={y} stroke="var(--cx)" />
+              <line x1={x} y1={y - 20} x2={x} y2={y + 20} stroke="var(--cx)" />
+            </g>
+          ))
+        }
+      </svg>
+    </div>
+
+    <ol class="steps">
+      {
+        r.steps.map((s, i) => (
+          <li class:list={['rv', { summit: i === r.steps.length - 1 }]} style={`--d:${300 + i * 120}ms`}>
+            <div class="step-top">
+              <span class="tagn">{s.camp}</span>
+              <span class="eb">0{i + 1}</span>
+            </div>
+            <h3>{s.t}</h3>
+            <p class="txt"><Txt text={s.body} /></p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="eb rv note">{r.note}</p>
+  </div>
+</section>
+
+<style>
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .chips b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .prof {
+    margin-top: 56px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .route {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 2.6s cubic-bezier(0.3, 0.6, 0.2, 1) 0.3s;
+  }
+  :global([data-rv] .sec:not(.in)) .route {
+    stroke-dashoffset: 1;
+  }
+  .steps {
+    list-style: none;
+    margin: 36px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .steps li {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line2);
+  }
+  .steps li.summit {
+    border-top-color: var(--sig);
+  }
+  .summit .tagn {
+    background: var(--navy-sig);
+  }
+  .step-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .step-top .eb {
+    color: var(--mut2);
+  }
+  h3 {
+    margin: 0;
+    font-weight: 300;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+  }
+  .steps .txt {
+    font-size: 15px;
+  }
+  .note {
+    margin: 28px 0 0;
+    color: var(--mut);
+  }
+  @media (max-width: 900px) {
+    .prof {
+      margin-top: 40px;
+    }
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

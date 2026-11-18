@@ -1,0 +1,46 @@
+---
+import Monogram from './Monogram.astro';
+import { site } from '../content';
+---
+
+<footer class="foot">
+  <div class="wrap row">
+    <Monogram />
+    <span>© {new Date().getFullYear()} {site.name}</span>
+    {site.social.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label} ↗</a>)}
+    <span class="hatch" aria-hidden="true"></span>
+    <span class="sig">{site.signature}</span>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    padding-block: 28px;
+    font-size: 14px;
+    color: var(--mut);
+  }
+  a {
+    padding-block: 12px;
+    transition: color 0.3s var(--ease);
+  }
+  a:hover {
+    color: var(--ink);
+  }
+  .hatch {
+    margin-left: auto;
+    width: 56px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .sig {
+    color: var(--ink);
+  }
+</style>

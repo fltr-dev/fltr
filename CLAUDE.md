@@ -12,12 +12,19 @@ produção). Produto e restrições em `PRODUCT.md`.
 ## Comandos
 
 - `npm run dev` — servidor de desenvolvimento
-- `npm run build` — build de produção em `dist/`
-- `npm run preview` — serve o build (use este para ver o hero; o dev server do Astro caiu
-  com access violation ao gerar as imagens AVIF sob demanda)
+- `npm run build` — build de produção em `.vercel/output/` (adaptador Vercel)
+- `npm run preview` — `scripts/serve.mjs` serve o estático do build na :4321 (o adaptador
+  não tem `astro preview`; a rota `/api/contato` não roda aqui). Use este para ver o site:
+  o dev server do Astro caiu com access violation ao gerar as imagens AVIF sob demanda
 - `npm run check` — tipos (astro check)
+- `npm test` — validação do briefing (`src/lib/briefing.test.ts`, `node --test`)
 - `npm run capture` — screenshots desktop/mobile (escuro e claro) via playwright-core
-  (Edge) em `.impeccable/review/`; o painel do navegador do app não compõe canvas
+  (Edge) em `.impeccable/review/`; o painel do navegador do app não compõe canvas.
+  `SECTIONS=1` fotografa também cada seção
+
+Textos do site ficam em `src/content.ts`; valor entre [colchetes] é placeholder e aparece
+tracejado na página até o dono confirmar. O formulário envia pelo Resend
+(`RESEND_API_KEY` na Vercel; ver README).
 
 ## Convenções
 

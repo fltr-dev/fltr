@@ -77,9 +77,9 @@ primeira conversa acontece por videochamada ou por escrito.
 
 ## Evidence on Hand
 
-- Fotos do hero: `referencias/img/hero-dark.jpg` e `hero-light.jpg` (2400×1350,
-  montanha noturna; a clara é tratamento da escura). Fora do git, porque `referencias/`
-  é ignorado.
+- Foto do hero: `src/assets/hero/hero-dark.jpg` (2400×1350, montanha noturna). A clara,
+  `hero-light.jpg`, é gerada dela por `scripts/hero-light.mjs`; a versão clara original
+  fornecida (com artefatos de halo e borrão) segue em `referencias/img/`, fora do git.
 - Protótipos finais: `referencias/design/V5.dc.html` e `V6.dc.html`.
 
 Não existe, e não deve ser inventado: cases, capturas de projetos, resultados numéricos,

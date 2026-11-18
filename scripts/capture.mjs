@@ -51,6 +51,21 @@ for (const s of SHOTS) {
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   console.log(`${s.name} → ${file}${overflow ? '  OVERFLOW-X' : ''}${errors.length ? '\n  ' + errors.join('\n  ') : ''}`);
+
+  // SECTIONS=1: one shot per section, each scrolled into view so its reveal and canvas run.
+  if (process.env.SECTIONS) {
+    for (const id of await page.$$eval('section.sec[id]', (els) => els.map((e) => e.id))) {
+      const el = page.locator(`#${id}`);
+      await el.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1600);
+      try {
+        await el.screenshot({ path: `${OUT}/${s.name}-${id}.png`, scale: 'css' });
+      } catch (e) {
+        console.log(`  ${id} → FAILED: ${e.message.split('\n')[0]}`);
+      }
+    }
+    console.log(`  + sections${errors.length ? '\n  ' + errors.join('\n  ') : ''}`);
+  }
   await ctx.close();
 }
 

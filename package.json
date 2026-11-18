@@ -6,17 +6,20 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "node scripts/serve.mjs",
     "check": "astro check",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "test": "node --test src/lib/briefing.test.ts"
   },
   "dependencies": {
+    "@astrojs/vercel": "^11.0.22",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "astro": "^7.2.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.2",
     "playwright-core": "^1.62.1",
     "sharp": "^0.35.3",
     "typescript": "^6.0.3"

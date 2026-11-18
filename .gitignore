@@ -1,6 +1,7 @@
 # Dependências / build
 node_modules/
 dist/
+.vercel/
 .astro/
 build/
 coverage/

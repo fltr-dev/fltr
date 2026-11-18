@@ -13,8 +13,11 @@ produção). Produto e restrições em `PRODUCT.md`.
 
 - `npm run dev` — servidor de desenvolvimento
 - `npm run build` — build de produção em `dist/`
-- `npm run preview` — serve o build
-- `npm run capture` — screenshots desktop/mobile via playwright-core (Edge)
+- `npm run preview` — serve o build (use este para ver o hero; o dev server do Astro caiu
+  com access violation ao gerar as imagens AVIF sob demanda)
+- `npm run check` — tipos (astro check)
+- `npm run capture` — screenshots desktop/mobile (escuro e claro) via playwright-core
+  (Edge) em `.impeccable/review/`; o painel do navegador do app não compõe canvas
 
 ## Convenções
 

@@ -1,0 +1,306 @@
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+
+/* ─── Tokens ──────────────────────────────────────────────────────────────
+   One set of names, two themes. Everything below reads only these. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #060709;
+  --bgrgb: 6, 7, 9;
+  --ink: #f4f5f7;
+  --body: #9aa0aa;
+  --mut: #8a909a;
+  --mut2: #6f757e;
+  --line: rgba(255, 255, 255, 0.09);
+  --line2: rgba(255, 255, 255, 0.18);
+  --g1: rgba(255, 255, 255, 0.055);
+  --g2: rgba(255, 255, 255, 0.018);
+  --gsh: 0 24px 60px rgba(0, 0, 0, 0.35);
+  --gin: rgba(255, 255, 255, 0.07);
+  --hatch: rgba(214, 224, 245, 0.32);
+  --hatchb: rgba(214, 224, 245, 0.12);
+  --sig: #7f95ff;
+  --sig2: #afc0ff;
+  --btnbg: #f4f5f7;
+  --btnfg: #07080b;
+  --arrow: #4d6bff;
+  --cx: rgba(232, 234, 238, 0.6);
+  --chipbg: rgba(255, 255, 255, 0.04);
+  --chipfg: #b4b9c1;
+  --spot: 127, 149, 255;
+  --grid: none;
+  --glow: rgba(77, 107, 255, 0.4);
+  --noise: 0.045;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef1f6;
+  --bgrgb: 238, 241, 246;
+  --ink: #0b0d12;
+  --body: #4a5160;
+  --mut: #5c6372;
+  --mut2: #6b7282;
+  --line: rgba(11, 13, 18, 0.12);
+  --line2: rgba(11, 13, 18, 0.24);
+  --g1: rgba(255, 255, 255, 0.9);
+  --g2: rgba(255, 255, 255, 0.62);
+  --gsh: 0 22px 50px rgba(30, 44, 90, 0.12);
+  --gin: rgba(255, 255, 255, 0.95);
+  --hatch: rgba(20, 35, 63, 0.38);
+  --hatchb: rgba(20, 35, 63, 0.14);
+  --sig: #2a44f0;
+  --sig2: #2a44f0;
+  --btnbg: #0b0d12;
+  --btnfg: #f4f5f7;
+  --arrow: #2a44f0;
+  --cx: rgba(11, 13, 18, 0.6);
+  --chipbg: rgba(11, 13, 18, 0.045);
+  --chipfg: #3a4150;
+  --spot: 42, 68, 240;
+  --grid: linear-gradient(rgba(11, 13, 18, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 13, 18, 0.04) 1px, transparent 1px);
+  --glow: rgba(42, 68, 240, 0.3);
+  --noise: 0.06;
+}
+
+:root {
+  --sans: 'Geist Variable', ui-sans-serif, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --navy: #14233f;
+  --navy-ink: #d6e0f5;
+  --navy-sig: #2a3e86;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gutter: 64px;
+}
+
+/* ─── Base ────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--line2) var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Film grain over the whole page, rasterised once as a tile. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: var(--noise);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--sig);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sig);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wrap {
+  max-width: 1312px;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  box-sizing: content-box;
+}
+
+/* ─── Shared atoms ────────────────────────────────────────────────────── */
+.eb {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.tagn {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  background: var(--navy);
+  color: var(--navy-ink);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.hatch {
+  background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 7px);
+}
+.hatchb {
+  background: repeating-linear-gradient(-45deg, var(--hatchb) 0 1px, transparent 1px 9px);
+}
+
+/* Glass: only over imagery or other planes, where the blur has something to read. */
+.gc {
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(180deg, var(--g1), var(--g2));
+  border: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--gin), var(--gsh);
+}
+
+/* Corner registration mark. */
+.cx {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  z-index: 3;
+}
+.cx::before,
+.cx::after {
+  content: '';
+  position: absolute;
+  background: var(--cx);
+}
+.cx::before {
+  left: 6px;
+  top: 0;
+  width: 1px;
+  height: 13px;
+}
+.cx::after {
+  top: 6px;
+  left: 0;
+  height: 1px;
+  width: 13px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--chipbg);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--chipfg);
+  white-space: nowrap;
+}
+
+/* Primary: solid pill, the arrow coin turns on hover. */
+.pbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 7px 0 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--btnbg);
+  color: var(--btnfg);
+  font: 500 15px/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow 0.5s var(--ease);
+}
+.pbtn:hover {
+  box-shadow: 0 0 0 6px rgba(var(--spot), 0.16), 0 14px 44px var(--glow);
+}
+.pbtn .ar {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--arrow);
+  color: #fff;
+  transition: transform 0.5s var(--ease);
+}
+.pbtn:hover .ar {
+  transform: rotate(-45deg);
+}
+
+/* Ghost: outline over glass. */
+.gbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  background: var(--chipbg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  font: 400 15px/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.4s var(--ease);
+}
+.gbtn:hover {
+  border-color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --gutter: 20px;
+  }
+  .hide-m {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

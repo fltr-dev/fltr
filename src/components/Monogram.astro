@@ -1,0 +1,15 @@
+---
+/** F_ monogram: the F plus a blue cursor bar. Stand-in until the final logo lands in public/brand/. */
+interface Props {
+  size?: number;
+}
+const { size = 32 } = Astro.props;
+---
+
+<svg role="img" aria-label="FLTR" width={size} height={size} viewBox="0 0 64 64">
+  <rect x="0.5" y="0.5" width="63" height="63" rx="15" fill="#0B0D12" stroke="rgba(255,255,255,.14)"></rect>
+  <rect x="18" y="14" width="7" height="36" rx="3.5" fill="#EDEEF0"></rect>
+  <rect x="18" y="14" width="26" height="7" rx="3.5" fill="#EDEEF0"></rect>
+  <rect x="18" y="29" width="18" height="7" rx="3.5" fill="#EDEEF0"></rect>
+  <rect x="32" y="43" width="14" height="7" rx="3.5" fill="#6A84FF"></rect>
+</svg>

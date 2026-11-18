@@ -1,21 +1,83 @@
 ---
+import '../styles/global.css';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import monoLatin from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import { site } from '../content';
+
 interface Props {
-  title: string;
-  description: string;
+  /** Pins the first-paint theme (the /light route). Unset: stored choice, then OS, then dark. */
+  theme?: 'dark' | 'light';
 }
-const { title, description } = Astro.props;
+const { theme } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+
+/**
+ * Direction contract, emitted as the first child of <body> so it survives to
+ * the built output and can be audited there.
+ */
+const contract = `<!--
+  THESIS: Software sem ruído, shown rather than said: a night mountain whose
+  left half is redrawn as live ASCII that resolves from noise into signal.
+  Refuses the centred gradient-blob hero and the three-icon-card grid.
+
+  OWN-WORLD: Near-black #060709 (paper #EEF1F6 in light) with one electric
+  blue signal; Geist and Geist Mono; glass plates with 24px corners over
+  imagery only; a sober HUD of crosshairs, + corner marks, 45° hatch, navy
+  tags, coordinates and a BRT clock; ASCII and Bayer dithering over photo.
+
+  STORY: A buyer sees noise turn into a clear peak, reads the offer in one
+  line, measures their own noise, sees what they would own, and sends a
+  terminal-style briefing.
+
+  FIRST VIEWPORT: Full-bleed photo; ASCII on the left dissolving by Bayer
+  dither toward the peak; a cursor-led sight converts photo to characters;
+  reticle on the peak; title bottom-left at 150px with lead, body, two CTAs;
+  delivery-cycle HUD bottom-right; glass pill nav on top.
+
+  FORM: pinned by the brief (referencias/design/V5.dc.html, V6.dc.html); no roll.
+
+  FINISH: unreviewed and undocumented is unfinished; this build ends with the
+  finish review, the verdict, DESIGN.md, and every shipping raster carrying its
+  provenance
+-->`;
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme={theme ?? 'dark'} data-pin={theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="theme-color" content={theme === 'light' ? '#EEF1F6' : '#060709'} />
+    <script is:inline>
+      // Runs before first paint so no visitor sees the wrong theme flash.
+      (function () {
+        var d = document.documentElement;
+        var t = d.dataset.pin;
+        if (!t) {
+          try { t = localStorage.getItem('fltr-theme'); } catch (e) {}
+        }
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        d.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'light' ? '#EEF1F6' : '#060709');
+      })();
+    </script>
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
+    <title>{site.title}</title>
+    <meta name="description" content={site.description} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="pt_BR" />
   </head>
   <body>
+    <Fragment set:html={contract} />
     <slot />
   </body>
 </html>

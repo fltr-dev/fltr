@@ -1,8 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.jpg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.jpg">
-  <img alt="A landing page da FLTR: uma montanha noturna envolvida por um halo ASCII vivo, o título “Software sem ruído.” embaixo à esquerda e um painel do ciclo de entrega à direita." src="docs/assets/hero-dark.jpg">
-</picture>
+<img alt="A landing page da FLTR: um terreno topográfico 3D ao vivo em curvas de nível brancas com um anel de varredura azul, o título “Software sem ruído.” embaixo à esquerda e um painel de vidro do ciclo de entrega à direita." src="docs/assets/hero.jpg">
 
 <sub><a href="README.md">English</a> · Português</sub>
 
@@ -16,8 +12,9 @@
 O site de uma página da **FLTR**, sistemas web e aplicativos sob medida por Fernando
 Filter, no ar em **[fltr.com.br](https://fltr.com.br)**. O site é em português do Brasil.
 
-Dois temas do mesmo código: escuro em `/` e claro em `/light`. O botão na navegação
-guarda a escolha; na primeira visita vale a configuração do sistema.
+Um tema só, escuro (`/light` redireciona para `/`). O chão da página é um terreno
+topográfico em WebGL ([three.js](https://threejs.org)) cuja câmera acompanha a rolagem; o
+módulo da seção “Entrega” é uma segunda cena three.js, menor.
 
 ## Rodar
 
@@ -46,8 +43,7 @@ O domínio do remetente precisa estar verificado no Resend.
 
 ## Assets
 
-- `src/assets/hero/hero-light.jpg` é derivada da foto escura por `scripts/hero-light.mjs`.
-- `src/assets/hero/skyline.json` é extraído da foto escura por `scripts/skyline.mjs`.
+- `docs/assets/hero.jpg` é uma captura da primeira dobra (`npm run capture`).
 - `public/og.jpg` é gerado por `scripts/og.mjs`.
 
 ## Licença

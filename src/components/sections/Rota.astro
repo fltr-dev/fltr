@@ -1,157 +1,265 @@
 ---
-import SecHead from '../SecHead.astro';
+import Title from '../Title.astro';
 import Txt from '../Txt.astro';
 import { rota as r } from '../../content';
-
-// Elevation profile, base camp at left, summit near the right edge.
-const pts = [
-  [0, 360], [72, 328], [144, 320], [216, 280], [288, 288], [360, 248], [408, 240], [480, 200], [552, 208],
-  [624, 168], [696, 160], [744, 144], [816, 120], [888, 128], [960, 80], [1032, 64], [1104, 40], [1200, 80],
-];
-const line = pts.map((p) => p.join(',')).join(' ');
-const camps = [pts[1], pts[6], pts[11], pts[16]];
-const ticks = Array.from({ length: 24 }, (_, i) => i * 50);
 ---
 
-<section id="rota" class="sec" aria-labelledby="rota-t">
-  <div class="wrap">
-    <div class="rv top">
-      <SecHead n={r.n} label={r.label} title={r.title} id="rota-t" />
-      <div class="chips">
-        <span class="chip">Etapas <b>{String(r.steps.length).padStart(2, '0')}</b></span>
-        <span class="chip">Ciclo <b><Txt text={r.cycle} /></b></span>
+<section id="rota" class="sec pin" aria-labelledby="rota-t" data-rota>
+  {
+    r.steps.map((s, i) => (
+      <div class="anchor camp" data-anchor={`camp${i}`} aria-hidden="true">
+        <i />
+        <span class="lbl">{s.camp}</span>
+      </div>
+    ))
+  }
+  <div class="stick">
+    <div class="wrap frame">
+      <div class="top">
+        <Title title={r.title} id="rota-t" />
+        <div class="alt">
+          <span class="lbl">Subida</span>
+          <span class="num big"><span data-alt>000</span><small>%</small></span>
+        </div>
+      </div>
+
+      <div class="field" data-field aria-hidden="true"></div>
+      <div class="hud glass">
+        <ol class="rail" aria-label={r.alt}>
+          {
+            r.steps.map((s, i) => (
+              <li data-step={i} class={i === 0 ? 'on' : ''}>
+                <div class="st-h">
+                  <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="lbl">{s.camp}</span>
+                </div>
+                <h3>{s.t}</h3>
+                <p class="txt">
+                  <Txt text={s.body} />
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="foot">
+          <span class="lbl">Ciclo · <Txt text={r.cycle} /></span>
+          <span class="note">{r.note}</span>
+        </div>
       </div>
     </div>
-
-    <div class="rv prof">
-      <svg viewBox="0 0 1200 400" role="img" aria-label={r.alt}>
-        <defs>
-          <pattern id="rota-h" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--hatch)" stroke-width="1"></line>
-          </pattern>
-        </defs>
-        <polygon points={`${line} 1200,400 0,400`} fill="url(#rota-h)" opacity=".55"></polygon>
-        {ticks.map((x) => <line x1={x} y1="386" x2={x} y2="400" stroke="var(--line2)" />)}
-        <polyline class="route" pathLength="1" points={line}></polyline>
-        {
-          camps.map(([x, y]) => (
-            <g>
-              <line x1={x} y1={y} x2={x} y2="400" stroke="var(--line2)" stroke-dasharray="3 5" />
-              <circle cx={x} cy={y} r="9" fill="var(--bg)" stroke="var(--sig)" stroke-width="1.5" />
-              <circle cx={x} cy={y} r="3" fill="var(--sig)" />
-              <line x1={x - 20} y1={y} x2={x + 20} y2={y} stroke="var(--cx)" />
-              <line x1={x} y1={y - 20} x2={x} y2={y + 20} stroke="var(--cx)" />
-            </g>
-          ))
-        }
-      </svg>
-    </div>
-
-    <ol class="steps">
-      {
-        r.steps.map((s, i) => (
-          <li class:list={['rv', { summit: i === r.steps.length - 1 }]} style={`--d:${300 + i * 120}ms`}>
-            <div class="step-top">
-              <span class="tagn">{s.camp}</span>
-              <span class="eb">0{i + 1}</span>
-            </div>
-            <h3>{s.t}</h3>
-            <p class="txt"><Txt text={s.body} /></p>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="eb rv note">{r.note}</p>
   </div>
 </section>
 
 <style>
+  .pin {
+    height: 440vh;
+    padding: 0;
+  }
+  .stick {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+  }
+  .frame {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: 100px;
+    padding-bottom: 36px;
+  }
   .top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    gap: 32px;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
   }
-  .chips {
+  .top :global(.h2) {
+    max-width: 8ch;
+    text-shadow: 0 2px 30px rgba(3, 4, 6, 0.9);
+  }
+  .alt {
     display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
   }
-  .chips b {
-    font-weight: 500;
+  .big {
+    font-size: clamp(64px, 8vw, 128px);
+    font-weight: 600;
+    line-height: 0.8;
     color: var(--ink);
   }
-  .prof {
-    margin-top: 56px;
+  .big small {
+    font-size: 0.4em;
+    color: var(--sig);
   }
-  svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
+
+  .field {
+    flex: 1;
+    min-height: 40px;
   }
-  .route {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 2.6s cubic-bezier(0.3, 0.6, 0.2, 1) 0.3s;
+  .hud {
+    border-radius: 10px;
+    padding: 6px;
+    background: linear-gradient(180deg, rgba(12, 15, 20, 0.92), rgba(3, 4, 6, 0.9));
   }
-  :global([data-rv] .sec:not(.in)) .route {
-    stroke-dashoffset: 1;
-  }
-  .steps {
+  .rail {
     list-style: none;
-    margin: 36px 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
   }
-  .steps li {
-    min-width: 0;
+  .rail li {
+    position: relative;
+    padding: 18px 18px 20px;
+    border-left: 1px solid var(--line);
+    opacity: 0.6;
+    transition: opacity 0.5s var(--ease);
+  }
+  .rail li:first-child {
+    border-left: 0;
+  }
+  /* The step's own progress line along its top edge. */
+  .rail li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--sig);
+    transform-origin: left;
+    scale: var(--f, 0) 1;
+  }
+  .rail li.on,
+  .rail li.done {
+    opacity: 1;
+  }
+  .st-h {
     display: flex;
-    flex-direction: column;
+    align-items: baseline;
     gap: 12px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line2);
   }
-  .steps li.summit {
-    border-top-color: var(--sig);
+  .st-h .num {
+    font-size: 26px;
+    font-weight: 600;
   }
-  .summit .tagn {
-    background: var(--navy-sig);
-  }
-  .step-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .step-top .eb {
-    color: var(--mut2);
+  li.on .st-h .num {
+    color: var(--sig-hi);
   }
   h3 {
-    margin: 0;
-    font-weight: 300;
-    font-size: 28px;
-    letter-spacing: -0.02em;
+    margin: 10px 0 8px;
+    font-family: var(--cond);
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 0.95;
+    text-transform: uppercase;
   }
-  .steps .txt {
-    font-size: 15px;
+  .rail .txt {
+    font-size: 14px;
   }
-  .note {
-    margin: 28px 0 0;
-    color: var(--mut);
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--line);
   }
+
+  .camp {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    translate: -9999px 0;
+    transition: opacity 0.4s;
+  }
+  .camp i {
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border: 1px solid var(--sig-hi);
+    rotate: 45deg;
+    background: rgba(61, 139, 255, 0.3);
+  }
+  .camp .lbl {
+    color: var(--ink);
+    background: rgba(3, 4, 6, 0.7);
+    padding: 3px 6px;
+    margin-left: -12px;
+    white-space: nowrap;
+  }
+
   @media (max-width: 900px) {
-    .prof {
-      margin-top: 40px;
+    .frame {
+      padding-top: 84px;
     }
-    .steps {
+    .top :global(.h2) {
+      font-size: 48px;
+    }
+    .rail {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .rail li {
+      display: none;
+      border-left: 0;
+    }
+    .rail li.on {
+      display: block;
+    }
+    .foot .note {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin {
+      height: auto;
+    }
+    .stick {
+      position: relative;
+      height: auto;
+      padding: 40px 0;
+    }
+    .rail li {
+      display: block;
+      opacity: 1;
+    }
+    .rail li::before {
+      scale: 1 1;
     }
   }
 </style>
+
+<script>
+  import { onPin } from '../../scripts/pin';
+
+  const root = document.querySelector<HTMLElement>('[data-rota]');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const alt = root.querySelector('[data-alt]')!;
+    const n = steps.length;
+    onPin(root, (p) => {
+      alt.textContent = String(Math.round(p * 100)).padStart(3, '0');
+      // Camps sit at 0, .36, .7 and 1 along the path; each step owns the stretch up to the next.
+      const camps = [0, 0.36, 0.7, 1];
+      let cur = 0;
+      for (let i = 0; i < n; i++) if (p >= camps[i] - 0.02) cur = i;
+      steps.forEach((s, i) => {
+        const a = camps[i];
+        const b = camps[i + 1] ?? 1.02;
+        s.style.setProperty('--f', String(Math.min(1, Math.max(0, (p - a) / (b - a)))));
+        s.classList.toggle('on', i === cur);
+        s.classList.toggle('done', i < cur);
+      });
+    });
+  }
+</script>

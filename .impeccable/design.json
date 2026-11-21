@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-21T00:00:00Z",
+  "title": "Design System: FLTR",
+  "extensions": {
+    "colorMeta": {
+      "signal": { "role": "primary", "displayName": "Azul de Sinal", "canonical": "#3d8bff", "tonalRamp": ["#081a38", "#0d2a5a", "#143d80", "#1d53aa", "#2a6dd8", "#3d8bff", "#8cc8ff", "#dcedff"] },
+      "signal-hi": { "role": "primary", "displayName": "Azul de Leitura", "canonical": "#8cc8ff", "tonalRamp": ["#081a38", "#0d2a5a", "#143d80", "#1d53aa", "#2a6dd8", "#3d8bff", "#8cc8ff", "#dcedff"] },
+      "z0": { "role": "neutral", "displayName": "Fundo Absoluto", "canonical": "#030406", "tonalRamp": ["#030406", "#07090c", "#0c0f14", "#141820", "#2c323d", "#6e7581", "#c9cdd3", "#f2f4f7"] },
+      "z1": { "role": "neutral", "displayName": "Grafite 1", "canonical": "#07090c" },
+      "z2": { "role": "neutral", "displayName": "Grafite 2", "canonical": "#0c0f14" },
+      "z3": { "role": "neutral", "displayName": "Grafite 3", "canonical": "#141820" },
+      "z4": { "role": "neutral", "displayName": "Grafite 4", "canonical": "#1e232c" },
+      "z5": { "role": "neutral", "displayName": "Trilho", "canonical": "#2c323d" },
+      "z6": { "role": "neutral", "displayName": "Zona 6", "canonical": "#454c58" },
+      "z7": { "role": "neutral", "displayName": "Cinza de Ênfase Recuada", "canonical": "#6e7581" },
+      "z8": { "role": "neutral", "displayName": "Texto Corrido", "canonical": "#9aa0aa" },
+      "z9": { "role": "neutral", "displayName": "Texto de Chip", "canonical": "#c9cdd3" },
+      "z10": { "role": "neutral", "displayName": "Tinta", "canonical": "#f2f4f7" },
+      "muted": { "role": "neutral", "displayName": "Rótulo", "canonical": "#858c97" },
+      "line": { "role": "neutral", "displayName": "Linha", "canonical": "rgba(201, 205, 211, 0.1)" },
+      "line-strong": { "role": "neutral", "displayName": "Linha Forte", "canonical": "rgba(201, 205, 211, 0.22)" },
+      "error": { "role": "state", "displayName": "Erro", "canonical": "#ff8a8a" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Só o título do hero; última palavra contornada." },
+      "headline": { "displayName": "Headline", "purpose": "Títulos de seção; última linha em z7 (azul só no Contato)." },
+      "title": { "displayName": "Title", "purpose": "Títulos de etapa dentro de painéis." },
+      "lead": { "displayName": "Lead", "purpose": "Frase de oferta do hero." },
+      "body": { "displayName": "Body", "purpose": "Texto corrido, máx. 62ch." },
+      "label": { "displayName": "Label", "purpose": "Medida: rótulos, leituras, legendas, prompts." },
+      "button": { "displayName": "Button", "purpose": "Botões e prompt do menu." }
+    },
+    "shadows": [
+      { "name": "glass-plate", "value": "inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 60px -20px rgba(0,0,0,0.7)", "purpose": "Toda superfície de vidro." },
+      { "name": "signal-glow", "value": "0 16px 40px -12px rgba(61,139,255,0.7)", "purpose": "Hover do botão primário." },
+      { "name": "focus-ring", "value": "outline: 1px solid #3d8bff; outline-offset: 4px; box-shadow: 0 0 0 4px rgba(61,139,255,0.18)", "purpose": "Todo :focus-visible." },
+      { "name": "selected-rule", "value": "inset 1px 0 0 #3d8bff", "purpose": "Aba selecionada." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Curva única de todas as transições." },
+      { "name": "reveal", "value": "opacity/translate 24px/blur 8px, 1s; clip-path 1.2s nos títulos", "purpose": "Entrada de seção, com atraso escalonado (--d)." },
+      { "name": "button-sweep", "value": "background-position 0.9s", "purpose": "Faixa de luz no hover do botão primário." },
+      { "name": "title-decode", "value": "900ms por palavra, 160ms entre palavras", "purpose": "Título do hero decodifica de glifos para letras." },
+      { "name": "reduced-motion", "value": "transition/animation 0.001ms; seções fixadas viram fluxo; câmera corta", "purpose": "prefers-reduced-motion: estado final direto." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "900px" },
+      { "name": "hero-stack", "value": "1100px" }
+    ],
+    "materials": [
+      { "name": "glass", "value": "linear-gradient(180deg, rgba(20,24,32,0.62), rgba(7,9,12,0.5)); backdrop-filter: blur(20px) saturate(1.3); border: 1px solid rgba(201,205,211,0.1)", "purpose": "Só sobre camada viva." },
+      { "name": "dot-lattice", "value": "radial-gradient(circle at 1px 1px, rgba(201,205,211,0.16) 1px, transparent 1.4px) 0 0 / 24px 24px", "purpose": "Papel de fundo das figuras." },
+      { "name": "grain-scanline", "value": "fractalNoise SVG + repeating-linear-gradient(0deg, rgba(255,255,255,0.5) 0 1px, transparent 1px 3px) a 5%", "purpose": "Camada fixa sobre toda a página." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Bloco de sinal com colchetes de canto; a ação principal.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Contar meu projeto <svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"square\"><path d=\"M2.5 8h10.5M9 4l4 4-4 4\"/></svg></a>",
+      "css": ".ds-btn { position: relative; display: inline-flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 26px; border-radius: 2px; background: #3d8bff; color: #fff; font: 500 13px/1 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; isolation: isolate; transition: box-shadow 0.5s cubic-bezier(0.16,1,0.3,1); } .ds-btn::before { content: ''; position: absolute; inset: -5px; z-index: -1; background: linear-gradient(#f2f4f7,#f2f4f7) 0 0 / 8px 1px no-repeat, linear-gradient(#f2f4f7,#f2f4f7) 0 0 / 1px 8px no-repeat, linear-gradient(#f2f4f7,#f2f4f7) 100% 100% / 8px 1px no-repeat, linear-gradient(#f2f4f7,#f2f4f7) 100% 100% / 1px 8px no-repeat; } .ds-btn svg { transition: translate 0.5s cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover { box-shadow: 0 16px 40px -12px rgba(61,139,255,0.7); } .ds-btn:hover svg { translate: 4px 0; } .ds-btn:focus-visible { outline: 1px solid #3d8bff; outline-offset: 4px; box-shadow: 0 0 0 4px rgba(61,139,255,0.18); }"
+    },
+    {
+      "name": "Botão fantasma",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Contorno tracejado, a linha de construção; ação secundária.",
+      "html": "<a class=\"ds-btn-g\" href=\"#\">Ver como funciona</a>",
+      "css": ".ds-btn-g { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 2px; border: 1px dashed rgba(201,205,211,0.4); background: rgba(3,4,6,0.35); color: #f2f4f7; font: 500 13px/1 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; transition: border-color 0.4s cubic-bezier(0.16,1,0.3,1), color 0.4s cubic-bezier(0.16,1,0.3,1); } .ds-btn-g:hover { border-style: solid; border-color: #3d8bff; color: #8cc8ff; } .ds-btn-g:focus-visible { outline: 1px solid #3d8bff; outline-offset: 4px; }"
+    },
+    {
+      "name": "Chip de alternância",
+      "kind": "chip",
+      "refersTo": "chip-toggle-checked",
+      "description": "Checkbox nativo vestido de chip.",
+      "html": "<label class=\"ds-tog\"><input type=\"checkbox\" checked>Sistema web</label> <label class=\"ds-tog\"><input type=\"checkbox\">App mobile</label>",
+      "css": ".ds-tog { position: relative; display: inline-flex; align-items: center; min-height: 42px; padding: 10px 16px 10px 36px; border-radius: 2px; border: 1px solid rgba(201,205,211,0.22); background: rgba(3,4,6,0.4); color: #c9cdd3; font: 400 14px/1.3 'Geist Variable', sans-serif; cursor: pointer; transition: background-color 0.3s, border-color 0.3s, color 0.3s; } .ds-tog::before { content: ''; position: absolute; left: 12px; top: 50%; width: 10px; height: 10px; translate: 0 -50%; border: 1px solid #6e7581; } .ds-tog input { position: absolute; opacity: 0; } .ds-tog:hover { border-color: #6e7581; } .ds-tog:has(:checked) { border-color: #3d8bff; color: #f2f4f7; background: rgba(61,139,255,0.12); } .ds-tog:has(:checked)::before { background: #3d8bff; border-color: #3d8bff; } .ds-tog:has(:focus-visible) { outline: 1px solid #3d8bff; outline-offset: 4px; }"
+    },
+    {
+      "name": "Campo de terminal",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Prompt mono e só o filete inferior.",
+      "html": "<div class=\"ds-f\"><label class=\"ds-lbl\" for=\"ds-n\">$ Seu nome</label><input id=\"ds-n\" class=\"ds-fld\" placeholder=\"Como posso te chamar\"></div>",
+      "css": ".ds-f { display: flex; flex-direction: column; gap: 6px; } .ds-lbl { font: 500 11px/1.2 'Geist Mono Variable', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #858c97; } .ds-fld { background: transparent; border: 0; border-bottom: 1px solid rgba(201,205,211,0.22); border-radius: 0; padding: 12px 0 14px; color: #f2f4f7; font: 400 18px/1.4 'Geist Variable', sans-serif; outline: none; transition: border-color 0.3s; } .ds-fld::placeholder { color: #858c97; } .ds-fld:focus { border-bottom-color: #3d8bff; } .ds-fld:focus-visible { outline: 2px solid #3d8bff; outline-offset: 3px; } .ds-fld[aria-invalid='true'] { border-bottom-color: #ff8a8a; background: linear-gradient(0deg, rgba(255,138,138,0.06), transparent); }"
+    },
+    {
+      "name": "Barra de navegação",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Barra de vidro flutuante com monograma, links, relógio e progresso.",
+      "html": "<nav class=\"ds-nav\"><b class=\"ds-word\">FLTR</b><a href=\"#\">Soluções</a><a href=\"#\">Projetos</a><a href=\"#\">Rota</a><span class=\"ds-clock\">BRT 18:38:24</span><span class=\"ds-bar\"><i></i></span></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 16px; border-radius: 6px; background: linear-gradient(180deg, rgba(20,24,32,0.62), rgba(7,9,12,0.5)); border: 1px solid rgba(201,205,211,0.1); backdrop-filter: blur(20px) saturate(1.3); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 60px -20px rgba(0,0,0,0.7); font: 400 14px 'Geist Variable', sans-serif; } .ds-word { font: 600 22px/1 'Big Shoulders Display Variable', sans-serif; letter-spacing: 0.06em; color: #f2f4f7; } .ds-nav a { position: relative; color: #9aa0aa; text-decoration: none; padding-block: 12px; transition: color 0.3s; } .ds-nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: #3d8bff; scale: 0 1; transform-origin: left; transition: scale 0.5s cubic-bezier(0.16,1,0.3,1); } .ds-nav a:hover { color: #f2f4f7; } .ds-nav a:hover::after { scale: 1 1; } .ds-nav a:focus-visible { outline: 1px solid #3d8bff; outline-offset: 4px; } .ds-clock { margin-left: auto; font: 500 11px 'Geist Mono Variable', monospace; letter-spacing: 0.08em; color: #858c97; } .ds-bar { width: 96px; height: 6px; border: 1px solid rgba(201,205,211,0.22); padding: 1px; } .ds-bar i { display: block; height: 100%; width: 30%; background: #3d8bff; }"
+    },
+    {
+      "name": "Placa de vidro HUD",
+      "kind": "card",
+      "refersTo": "glass-plate",
+      "description": "Painel de vidro sobre camada viva, com cabeçalho mono e marcas de registro nos cantos.",
+      "html": "<div class=\"ds-glass\"><span class=\"ds-cx\" style=\"left:-6px;top:-6px\"></span><span class=\"ds-cx\" style=\"right:-6px;bottom:-6px\"></span><div class=\"ds-head\"><span>Ciclo de entrega</span><span class=\"ds-hi\">4 etapas</span></div><p>02 Arquitetura</p></div>",
+      "css": ".ds-glass { position: relative; padding: 18px; border-radius: 10px; background: linear-gradient(180deg, rgba(20,24,32,0.62), rgba(7,9,12,0.5)); border: 1px solid rgba(201,205,211,0.1); backdrop-filter: blur(20px) saturate(1.3); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 60px -20px rgba(0,0,0,0.7); color: #f2f4f7; font: 400 14px 'Geist Variable', sans-serif; } .ds-head { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid rgba(201,205,211,0.1); font: 500 11px/1.2 'Geist Mono Variable', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #858c97; } .ds-hi { color: #8cc8ff; } .ds-cx { position: absolute; width: 11px; height: 11px; } .ds-cx::before, .ds-cx::after { content: ''; position: absolute; background: rgba(201,205,211,0.55); } .ds-cx::before { left: 5px; width: 1px; height: 11px; } .ds-cx::after { top: 5px; width: 11px; height: 1px; }"
+    },
+    {
+      "name": "Nota provisória",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Aviso tracejado de conteúdo sugerido, a confirmar.",
+      "html": "<span class=\"ds-note\">Escopo e exemplos: sugestão — confirmar</span>",
+      "css": ".ds-note { display: inline-flex; align-items: center; gap: 8px; padding: 6px 9px; border: 1px dashed rgba(201,205,211,0.32); font: 500 10.5px/1.2 'Geist Mono Variable', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: #858c97; } .ds-note::before { content: ''; width: 6px; height: 6px; background: #3d8bff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Folha de Levantamento",
+    "overview": "A página é uma folha técnica de um único sistema, lida do terreno ao cume. O chão é um campo topográfico vivo em WebGL (curvas de nível brancas, finas, sobre preto quase absoluto) que fica fixo atrás de tudo; a câmera é função da rolagem: vista oblíqua baixa no hero, planta vista de cima sob o conteúdo, subida pela rota até o cume, vista alta atrás do briefing. Todo o resto é instrumento sobre esse chão: placas de vidro de HUD, marcas de registro nos cantos, malha de pontos, réguas, leituras em mono com números tabulares, linha isométrica.\n\nO tom vem só da rampa de zonas z0–z10; a única matiz é o azul elétrico do sinal. Ruído vira sinal na tela: o título decodifica de glifos para letras, o medidor do Diagnóstico se acalma numa linha azul, o módulo da Entrega se monta peça a peça. A densidade é de prancha de engenharia: muita informação pequena e medida em volta de poucos títulos enormes, condensados, em caixa alta.\n\nRejeita o hero com blob de gradiente, a grade de cards com ícone e qualquer prova inventada. Um só tema, escuro; não existe variante clara.",
+    "keyCharacteristics": [
+      "Terreno topográfico em WebGL como mundo persistente, atrás de todas as seções.",
+      "Rampa neutra de 11 passos (z0–z10) e um único azul de sinal.",
+      "Big Shoulders Display condensada em caixa alta para títulos; Geist para texto; Geist Mono para medida, rótulos e botões.",
+      "Vidro só onde há camada viva atrás; botões quadrados com colchetes de canto; fantasmas tracejados.",
+      "Seções fixadas (sticky) que transformam rolagem em progresso.",
+      "`prefers-reduced-motion` resolve tudo no estado final."
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "O azul é sinal, nunca superfície: aparece em traço, ponto, barra, foco e no botão primário, e nunca como fundo de bloco ou seção. Uma tela com dois blocos azuis grandes está errada.", "section": "colors" },
+      { "name": "The Zone Ramp Rule", "body": "Todo tom vem de z0–z10 ou de rgb(201, 205, 211) em alfa. Não introduza cinzas fora da rampa nem uma segunda matiz decorativa.", "section": "colors" },
+      { "name": "The Measurement Mono Rule", "body": "Mono é para medida e comando: coordenadas, contagens, códigos de folha, prompts e botões. Nunca para parágrafo nem para título.", "section": "typography" },
+      { "name": "The Condensed Caps Rule", "body": "Todo título é Big Shoulders em caixa alta com entrelinha abaixo de 1. Geist nunca faz papel de display.", "section": "typography" },
+      { "name": "The Pinned Progress Rule", "body": "Seção fixada só quando a rolagem produz progresso legível (montagem, deslize, subida) e sempre com uma régua ou contador que mostra onde se está. Com `prefers-reduced-motion`, a fixação sai.", "section": "layout" },
+      { "name": "The Live Glass Rule", "body": "Vidro (`blur(20px) saturate(1.3)`) só onde há camada viva atrás para desfocar: terreno, traços, módulo. Sobre fundo liso ele é proibido; use painel opaco (`rgba(3,4,6,0.6–0.88)`) com linha.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** tirar todo tom da rampa z0–z10 e usar o azul de sinal só como sinal (traço, ponto, foco, progresso, botão primário).",
+      "**Do** usar `signal-hi` para texto e traço azul sobre o escuro; o azul cheio fica para preenchimento.",
+      "**Do** compor títulos em Big Shoulders caixa alta, entrelinha 0.88–0.95, com a última linha recuada para `z7`.",
+      "**Do** usar mono só para medida, rótulo, prompt e botão, sempre em caixa alta com tracking 0.06–0.08em e números tabulares.",
+      "**Do** pôr vidro só sobre camada viva e marcar os cantos de painel com a cruz de registro de 11px.",
+      "**Do** usar tracejado para o que é provisório ou de construção, e marcar placeholders entre colchetes.",
+      "**Do** resolver tudo no estado final com `prefers-reduced-motion` e manter `aria-hidden` ou `aria-label` em cada canvas."
+    ],
+    "donts": [
+      "**Don't** usar o azul como fundo de bloco ou de seção, nem introduzir uma segunda matiz decorativa.",
+      "**Don't** criar tema claro; o sistema é só escuro.",
+      "**Don't** usar raio acima de 10px, pílulas ou cartões arredondados.",
+      "**Don't** pôr vidro sobre fundo liso.",
+      "**Don't** usar Geist como display nem mono em parágrafo.",
+      "**Don't** usar grade de cards com ícone, blob de gradiente ou números, logos e depoimentos inventados.",
+      "**Don't** pôr rótulo-sobrancelha acima dos títulos de seção; o título abre a seção sozinho."
+    ]
+  }
+}

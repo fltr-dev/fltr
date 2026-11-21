@@ -1,8 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.jpg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.jpg">
-  <img alt="The FLTR landing page: a night mountain wrapped in a live ASCII halo, the title “Software sem ruído.” low on the left and a delivery-cycle panel on the right." src="docs/assets/hero-dark.jpg">
-</picture>
+<img alt="The FLTR landing page: a live 3D topographic terrain in white contour lines with a blue scan ring, the title “Software sem ruído.” low on the left and a glass delivery-cycle panel on the right." src="docs/assets/hero.jpg">
 
 <sub>English · <a href="README.pt-BR.md">Português</a></sub>
 
@@ -16,8 +12,9 @@
 The one-page site of **FLTR**, custom web systems and apps by Fernando Filter, live at
 **[fltr.com.br](https://fltr.com.br)**. The site is in Brazilian Portuguese.
 
-Two themes from one codebase: dark at `/` and light at `/light`. The toggle in the nav
-remembers the choice; a first visit follows the system setting.
+One dark theme (`/light` redirects to `/`). The ground of the page is a live WebGL
+topographic terrain ([three.js](https://threejs.org)) whose camera follows the scroll; the
+delivery module in “Entrega” is a second, smaller three.js scene.
 
 ## Run
 
@@ -46,8 +43,7 @@ The sender domain must be verified in Resend.
 
 ## Assets
 
-- `src/assets/hero/hero-light.jpg` is derived from the dark photo by `scripts/hero-light.mjs`.
-- `src/assets/hero/skyline.json` is extracted from the dark photo by `scripts/skyline.mjs`.
+- `docs/assets/hero.jpg` is a capture of the first viewport (`npm run capture`).
 - `public/og.jpg` is built by `scripts/og.mjs`.
 
 ## License

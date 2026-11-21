@@ -1,209 +1,253 @@
 ---
-import SecHead from '../SecHead.astro';
+import Title from '../Title.astro';
 import Txt from '../Txt.astro';
 import { entrega as e } from '../../content';
 ---
 
-<section id="entrega" class="sec" aria-labelledby="ent-t">
-  <div class="wrap g12">
-    <div class="intro">
-      <div class="rv head">
-        <SecHead n={e.n} label={e.label} title={e.title} id="ent-t" />
-        <span class="tagn tagd">{e.note}</span>
-      </div>
-      <div>
-        <div class="eb root">{e.root}</div>
-        <ul class="tree">
+<section id="entrega" class="sec pin" aria-labelledby="ent-t" data-entrega>
+  <div class="stick">
+    <div class="wrap frame">
+      <div class="g12 body">
+        <div class="side">
+          <Title title={e.title} id="ent-t" />
+          <div class="glass tree rv" style="--d:100ms">
+            <span class="lbl root">{e.root}</span>
+            <ul>
+              {
+                e.tree.map((t, i) => (
+                  <li data-row={i}>
+                    <span class="br" aria-hidden="true">{i === e.tree.length - 1 ? '└─' : '├─'}</span>
+                    <span class="dir">{t.dir}</span>
+                    <span class="d">
+                      <Txt text={t.t} />
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="state lbl" aria-hidden="true"><i></i><span data-state>Montando</span></div>
+          </div>
+          <span class="note rv">{e.note}</span>
+        </div>
+        <div class="stage rv dots" style="--d:160ms">
+          <canvas data-module role="img" aria-label={e.alt}></canvas>
           {
-            e.tree.map((it, i) => (
-              <li class="rv" style={`--d:${i * 80}ms`}>
-                <span class="eb br" aria-hidden="true">{i === e.tree.length - 1 ? '└─' : '├─'}</span>
-                <span class="eb dir">{it.dir}</span>
-                <span class="t"><Txt text={it.t} /></span>
-              </li>
+            e.tree.map((t) => (
+              <span class="tag lbl" aria-hidden="true" data-tag>
+                <i />
+                {t.dir}
+              </span>
             ))
           }
-        </ul>
-      </div>
-    </div>
-
-    <div class="rv cmp-col" style="--d:150ms">
-      <div class="gc clip cmp" data-cmp>
-        <canvas role="img" aria-label={e.alt}></canvas>
-        <span class="tagn before">{e.before}</span>
-        <span class="tagn after">{e.after}</span>
-        <span class="cx" style="left:10px;bottom:10px"></span><span class="cx" style="right:10px;bottom:10px"></span>
-        <span class="eb hint" aria-hidden="true">{e.hint}</span>
+          <span class="unit lbl" aria-hidden="true" data-unit>{e.root} · completo</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .g12 {
-    row-gap: 48px;
+  .pin {
+    height: 300vh;
+    padding: 0;
+  }
+  .stick {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .frame {
+    width: 100%;
+    padding-top: 88px;
+  }
+  .body {
     align-items: center;
   }
-  .intro {
+  .side {
     grid-column: 1 / span 5;
     display: flex;
     flex-direction: column;
     gap: 28px;
   }
-  .head {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  .tree {
+    padding: 20px 22px;
+    border-radius: 8px;
   }
   .root {
-    color: var(--mut2);
-    padding-bottom: 12px;
+    color: var(--ink);
   }
-  .tree {
+  ul {
     list-style: none;
-    margin: 0;
+    margin: 12px 0 0;
     padding: 0;
   }
-  .tree li {
+  li {
     display: grid;
-    grid-template-columns: 34px 150px minmax(0, 1fr);
-    align-items: start;
-    padding: 16px 0;
-    border-top: 1px solid var(--line2);
-    font-size: 16px;
-    line-height: 1.4;
+    grid-template-columns: 26px 110px minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--mut);
+    transition: color 0.4s var(--ease);
   }
-  .tree li:last-child {
-    border-bottom: 1px solid var(--line2);
-  }
-  .tree .eb {
+  .br,
+  .dir {
+    font-family: var(--mono);
     font-size: 13px;
-    line-height: 1.4;
-  }
-  .br {
-    color: var(--mut2);
   }
   .dir {
-    color: var(--sig);
-    text-transform: none;
+    color: var(--z9);
   }
-  .cmp-col {
-    grid-column: 7 / span 6;
+  li[data-active] {
+    color: var(--ink);
   }
-  .cmp {
-    height: 560px;
-    border-radius: 28px;
-    cursor: ew-resize;
+  li[data-active] .dir {
+    color: var(--sig-hi);
+  }
+  .state {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+  .state i {
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--z7);
+  }
+  [data-entrega][data-closed] .state i {
+    background: var(--sig);
+    border-color: var(--sig);
+  }
+  [data-entrega][data-closed] .state {
+    color: var(--sig-hi);
+  }
+
+  .stage {
+    grid-column: 6 / span 7;
+    position: relative;
+    height: min(72svh, 680px);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background-color: rgba(3, 4, 6, 0.6);
+    overflow: hidden;
   }
   canvas {
-    position: absolute;
-    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
-    display: block;
   }
-  .before,
-  .after,
-  .hint {
+  .tag {
     position: absolute;
-    top: 18px;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--z9);
+    white-space: nowrap;
+    pointer-events: none;
+    transition: color 0.3s;
   }
-  .before {
-    left: 18px;
+  .tag i {
+    width: 48px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
   }
-  .after {
-    right: 18px;
-    background: var(--navy-sig);
+  .tag[data-active] {
+    color: var(--sig-hi);
   }
-  .hint {
-    top: auto;
-    bottom: 18px;
-    left: 34px;
-    color: var(--mut);
+  .unit {
+    position: absolute;
+    left: 24px;
+    bottom: 20px;
+    color: var(--sig-hi);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
   }
+  [data-entrega][data-closed] .unit {
+    opacity: 1;
+  }
+
   @media (max-width: 900px) {
-    .tree li {
-      grid-template-columns: 28px 112px minmax(0, 1fr);
+    .pin {
+      height: 260vh;
     }
-    .cmp {
-      height: 360px;
+    .frame {
+      padding-top: 72px;
     }
-    .after {
-      top: 46px;
-      left: 18px;
-      right: auto;
+    .body {
+      row-gap: 16px;
     }
-    .hint {
+    .side {
+      gap: 14px;
+    }
+    .side :global(.h2) {
+      font-size: 48px;
+    }
+    .tree {
+      padding: 12px 14px;
+    }
+    li {
+      grid-template-columns: 22px 96px minmax(0, 1fr);
+      padding: 3px 0;
+      font-size: 12px;
+    }
+    .d {
       display: none;
+    }
+    .side .note,
+    .state {
+      display: none;
+    }
+    .stage {
+      order: -1;
+      height: 40svh;
+    }
+    .tag i {
+      width: 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin {
+      height: auto;
+    }
+    .stick {
+      position: relative;
+      height: auto;
+      padding: 120px 0;
     }
   }
 </style>
 
 <script>
-  import { CH, CW, RAMP, canvasLoop, fbm, hash2 } from '../../scripts/canvas';
+  import { onPin } from '../../scripts/pin';
+  import { mountModule } from '../../scripts/module';
 
-  const box = document.querySelector<HTMLElement>('[data-cmp]');
-  const cv = box?.querySelector('canvas');
-  if (box && cv) {
-    let mouse: number | null = null;
-    let split = 0.5;
-    box.addEventListener('pointermove', (ev) => {
-      const r = box.getBoundingClientRect();
-      mouse = Math.max(0.08, Math.min(0.92, (ev.clientX - r.left) / r.width));
-      loop.poke();
-    });
-    box.addEventListener('pointerleave', () => (mouse = null));
-
-    // Left of the split: noise (loose spreadsheets, chats). Right: ordered rows (a system).
-    const loop = canvasLoop(cv, ({ ctx, W, H, t, ink }) => {
-      const target = mouse ?? 0.5 + (t ? 0.26 * Math.sin(t * 0.0005) : 0);
-      split += (target - split) * (t ? 0.12 : 1);
-      const sp = split * W;
-      const cols = Math.floor(W / CW);
-      const rows = Math.floor(H / CH);
-      const tt = t * 0.00025;
-      const tick = Math.floor(t / 140);
-      const lo: (string | number)[] = [];
-      const hi: (string | number)[] = [];
-      const bl: (string | number)[] = [];
-      for (let r = 3; r < rows - 2; r++) {
-        for (let q = 0; q < cols; q++) {
-          const x = q * CW + 4;
-          const y = r * CH + 2;
-          if (x < sp) {
-            const v = Math.max(0, Math.min(0.999, 0.92 * (fbm(q / 5 + tt * 2, r / 3 - tt) * 1.25 + (hash2(q * 3 + tick, r * 5 + tick) - 0.5) * 0.5)));
-            const g = RAMP[Math.floor(v * 10)];
-            if (g !== ' ') (v < 0.5 ? lo : hi).push(g, x, y);
-            continue;
-          }
-          const rr = r - 3;
-          const m = rr % 4;
-          let g = ' ';
-          if (rr < 2) g = q > 2 && q < cols * 0.5 ? '#' : ' ';
-          else if (m === 0) {
-            const len = 8 + hash2(rr, 9) * cols * 0.6;
-            g = q === 2 ? '[' : q > 2 && q < 2 + len ? '=' : ' ';
-          } else if (m === 1) g = q >= 2 && q % 5 === 2 ? '.' : ' ';
-          if (g !== ' ') (rr % 12 === 0 && m === 0 ? bl : hi).push(g, x, y);
-        }
-      }
-      const put = (a: (string | number)[], fill: string, alpha: number) => {
-        ctx.fillStyle = fill;
-        ctx.globalAlpha = alpha;
-        for (let k = 0; k < a.length; k += 3) ctx.fillText(a[k] as string, a[k + 1] as number, a[k + 2] as number);
+  const root = document.querySelector<HTMLElement>('[data-entrega]');
+  const cv = root?.querySelector<HTMLCanvasElement>('[data-module]');
+  if (root && cv) {
+    const tags = [...root.querySelectorAll<HTMLElement>('[data-tag]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const state = root.querySelector('[data-state]')!;
+    const draw = mountModule(cv, tags);
+    if (draw) {
+      const apply = (p: number) => {
+        const { active, closed } = draw(p);
+        rows.forEach((r, i) => r.toggleAttribute('data-active', i === active));
+        const done = closed >= 1;
+        root.toggleAttribute('data-closed', done);
+        state.textContent = done ? 'Módulo fechado · pronto para uso' : 'Montando';
       };
-      put(lo, ink.ink, 0.22);
-      put(hi, ink.ink, 0.7);
-      put(bl, ink.sig, 1);
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = ink.sig;
-      ctx.strokeStyle = ink.sig;
-      ctx.fillRect(Math.round(sp), 0, 1, H);
-      ctx.beginPath();
-      ctx.arc(sp, H / 2, 14, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillRect(sp - 5, H / 2, 10, 1);
-      ctx.fillRect(sp, H / 2 - 5, 1, 10);
-    });
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) apply(1);
+      else onPin(root, apply);
+    }
   }
 </script>

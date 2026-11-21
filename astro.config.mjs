@@ -4,6 +4,8 @@ import vercel from '@astrojs/vercel';
 
 // Static pages; only /api/contato runs on demand (Vercel function).
 export default defineConfig({
+  // The light theme (V6) was retired with the dark-tech redesign.
+  redirects: { '/light': '/' },
   site: 'https://fltr.com.br',
   adapter: vercel(),
   env: {

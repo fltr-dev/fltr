@@ -1,44 +1,46 @@
 ---
-import SecHead from '../SecHead.astro';
+import Title from '../Title.astro';
 import { diagnostico as d } from '../../content';
 ---
 
 <section id="diagnostico" class="sec diag" aria-labelledby="diag-t" data-diag>
-  <div class="wrap g12">
-    <div class="intro">
-      <div class="rv head">
-        <SecHead n={d.n} label={d.label} title={d.title} id="diag-t" />
-        <p class="txt">{d.body}</p>
+  <div class="wrap">
+    <div class="g12">
+      <div class="intro">
+        <Title title={d.title} id="diag-t" />
+        <p class="txt rv" style="--d:80ms">{d.body}</p>
+        <fieldset class="rv syms" style="--d:140ms">
+          <legend class="sr-only">O que acontece hoje na sua operação</legend>
+          {
+            d.symptoms.map((s) => (
+              <label class="chip tog">
+                <input type="checkbox" data-rec={s.rec} />
+                {s.label}
+              </label>
+            ))
+          }
+        </fieldset>
+        <span class="note rv">{d.note}</span>
       </div>
-      <fieldset class="rv syms" style="--d:100ms">
-        <legend class="sr-only">O que acontece hoje na sua operação</legend>
-        {
-          d.symptoms.map((s) => (
-            <label class="chip tog">
-              <input type="checkbox" data-rec={s.rec} />
-              {s.label}
-            </label>
-          ))
-        }
-      </fieldset>
-      <span class="tagn tagd rv">{d.note}</span>
-    </div>
 
-    <div class="rv panel-col" style="--d:150ms">
-      <div class="gc clip panel">
-        <canvas data-meter aria-hidden="true"></canvas>
-        <span class="cx" style="left:10px;top:10px"></span><span class="cx" style="right:10px;top:10px"></span>
-        <div class="read" aria-live="polite">
-          <div class="lvl">
-            <div class="lvl-n">
-              <span class="eb">{d.meter}</span>
-              <span class="num"><span data-lvl>{d.levels[0]}</span><span class="pc">%</span></span>
-            </div>
-            <span class="tagn" data-lvltag>{d.tags[0]}</span>
+      <div class="rv panel-col" style="--d:160ms">
+        <div class="glass panel">
+          <span class="cx" style="left:-6px;top:-6px"></span><span class="cx" style="right:-6px;top:-6px"></span>
+          <span class="cx" style="left:-6px;bottom:-6px"></span><span class="cx" style="right:-6px;bottom:-6px"></span>
+          <div class="ph-head">
+            <span class="lbl">Sinal · canal 01</span>
+            <span class="lbl" data-lvltag>{d.tags[0]}</span>
           </div>
-          <div class="recs">
-            <span class="eb">{d.start}</span>
-            <div class="recs-list" data-recs><span class="chip">{d.empty}</span></div>
+          <canvas data-meter aria-hidden="true"></canvas>
+          <div class="read" aria-live="polite">
+            <div class="lvl">
+              <span class="lbl">{d.meter}</span>
+              <span class="big num"><span data-lvl>--</span><span class="pc">%</span></span>
+            </div>
+            <div class="recs">
+              <span class="lbl">{d.start}</span>
+              <div class="recs-list" data-recs><span class="chip">{d.empty}</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -47,31 +49,23 @@ import { diagnostico as d } from '../../content';
 </section>
 
 <style>
-  .diag {
-    padding-top: 130px;
-  }
   .g12 {
-    row-gap: 48px;
     align-items: center;
   }
   .intro {
     grid-column: 1 / span 5;
     display: flex;
     flex-direction: column;
-    gap: 26px;
+    gap: 28px;
   }
-  .head {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .head .txt {
-    max-width: 400px;
+  .intro :global(.h2) {
+    font-size: clamp(48px, 5.4vw, 88px);
   }
   .syms {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
-    flex-wrap: wrap;
     margin: 0;
     padding: 0;
     border: 0;
@@ -81,83 +75,81 @@ import { diagnostico as d } from '../../content';
     grid-column: 7 / span 6;
   }
   .panel {
-    border-radius: 28px;
-    min-height: 560px;
+    border-radius: 10px;
     display: flex;
     flex-direction: column;
+  }
+  .ph-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  [data-lvltag] {
+    color: var(--sig-hi);
   }
   canvas {
     display: block;
     width: 100%;
-    height: 300px;
+    height: 340px;
     border-bottom: 1px solid var(--line);
   }
   .read {
-    padding: 26px 28px 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    flex: 1;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 28px;
+    padding: 22px 20px 24px;
+    align-items: end;
   }
   .lvl {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 16px;
-  }
-  .lvl-n {
-    display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
   }
-  .eb {
-    color: var(--mut);
-  }
-  .num {
-    font-weight: 300;
-    font-size: clamp(56px, 6vw, 88px);
-    line-height: 0.9;
-    letter-spacing: -0.05em;
-    font-variant-numeric: tabular-nums;
+  .big {
+    font-weight: 600;
+    font-size: clamp(64px, 6.4vw, 104px);
+    line-height: 0.82;
   }
   .pc {
-    font-size: 0.4em;
+    font-size: 0.42em;
     color: var(--sig);
   }
   .recs {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    border-top: 1px solid var(--line);
-    padding-top: 18px;
+    gap: 10px;
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
   }
   .recs-list {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    min-height: 34px;
+    min-height: 32px;
   }
   .recs-list :global(.chip) {
-    height: 34px;
     color: var(--ink);
     border-color: var(--sig);
   }
   @media (max-width: 900px) {
-    .diag {
-      padding-top: 96px;
-    }
-    .panel {
-      min-height: 0;
-    }
     canvas {
-      height: 220px;
+      height: 240px;
+    }
+    .read {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .recs {
+      padding-left: 0;
+      border-left: 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
     }
   }
 </style>
 
 <script>
-  import { CH, CW, RAMP, canvasLoop, fbm, hash2 } from '../../scripts/canvas';
+  import { canvasLoop, fbm } from '../../scripts/canvas';
   import { diagnostico as d } from '../../content';
 
   const root = document.querySelector<HTMLElement>('[data-diag]');
@@ -170,40 +162,40 @@ import { diagnostico as d } from '../../content';
     let target = d.levels[0] / 100;
     let level = target;
 
-    // Noise when the level is high; a calm line with a signal trace when low.
+    // Stacked ridgelines: each row is displaced by noise in proportion to the
+    // level; nearer rows occlude farther ones. At low noise they lie flat and
+    // the middle one carries the signal.
     const loop = canvasLoop(cv, ({ ctx, W, H, t, ink }) => {
-      level += (target - level) * (t ? 0.06 : 1);
-      const cols = Math.floor(W / CW);
-      const rows = Math.floor(H / CH);
-      const mid = (rows - 1) / 2;
-      const tt = t * 0.00025;
-      const tick = Math.floor(t / 140);
-      const buckets: number[][] = [[], [], [], []];
+      level += (target - level) * (t ? 0.05 : 1);
+      const rows = Math.max(14, Math.round(H / 13));
+      const gap = (H - 40) / rows;
+      const tt = t * 0.0003;
+      const step = 4;
+      const mid = Math.floor(rows / 2);
+      ctx.lineWidth = 1;
       for (let r = 0; r < rows; r++) {
-        const dy = r - mid;
-        const calm = Math.exp(-(dy * dy) / 1.28) * 0.85;
-        for (let q = 0; q < cols; q++) {
-          const nz = fbm(q / 6 + 91.7 + tt * 2, r / 3.4 + 53.9 - tt);
-          const j = hash2(q * 3 + 217 + tick, r * 5 + tick) - 0.5;
-          const v = Math.max(0, Math.min(0.999, level * (nz * 1.25 + j * 0.5) + (1 - level) * calm));
-          const g = Math.floor(v * 10);
-          if (g) buckets[v < 0.3 ? 0 : v < 0.5 ? 1 : v < 0.7 ? 2 : 3].push(g, q * CW + 4, r * CH + 2);
+        const y0 = 28 + r * gap;
+        const ridge = new Path2D();
+        for (let x = 0; x <= W + step; x += step) {
+          const u = x / W;
+          const env = Math.exp(-((u - 0.5) ** 2) / 0.05);
+          const n = fbm(x / 70 + tt * 3, r * 0.37 + tt) - 0.45;
+          const spike = Math.max(0, fbm(x / 18 - tt * 5, r * 1.3) - 0.55) * 3;
+          const dy = level * gap * (6 * n * env + spike * env * 3);
+          x ? ridge.lineTo(x, y0 - dy) : ridge.moveTo(x, y0 - dy);
         }
-      }
-      ctx.fillStyle = ink.ink;
-      const alpha = ink.light ? [0.2, 0.34, 0.52, 0.78] : [0.24, 0.4, 0.58, 0.8];
-      buckets.forEach((b, i) => {
-        ctx.globalAlpha = alpha[i];
-        for (let k = 0; k < b.length; k += 3) ctx.fillText(RAMP[b[k]], b[k + 1], b[k + 2]);
-      });
-      const la = Math.pow(1 - level, 3);
-      if (la > 0.02) {
-        const y = Math.round(mid * CH + CH / 2 + 2);
-        ctx.fillStyle = ink.sig;
-        ctx.globalAlpha = la * 0.3;
-        ctx.fillRect(0, y - 4, W, 9);
-        ctx.globalAlpha = la;
-        ctx.fillRect(0, y, W, 1);
+        // Occlude what lies behind (ridge closed to the floor), then stroke the ridge alone.
+        const body = new Path2D(ridge);
+        body.lineTo(W + step, H);
+        body.lineTo(0, H);
+        body.closePath();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgb(9,11,15)';
+        ctx.fill(body);
+        const sig = r === mid && level < 0.5;
+        ctx.strokeStyle = sig ? ink.sig : ink.ink;
+        ctx.globalAlpha = sig ? 1 - level : 0.22 + 0.5 * (r / rows);
+        ctx.stroke(ridge);
       }
     });
 
@@ -211,7 +203,7 @@ import { diagnostico as d } from '../../content';
       const on = boxes.filter((b) => b.checked);
       const n = on.length;
       target = d.levels[n] / 100;
-      lvl.textContent = String(d.levels[n]);
+      lvl.textContent = n ? String(d.levels[n]) : '--';
       tag.textContent = d.tags[n];
       const tally = new Map<string, number>();
       on.forEach((b) => tally.set(b.dataset.rec!, (tally.get(b.dataset.rec!) ?? 0) + 1));

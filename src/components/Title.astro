@@ -1,0 +1,12 @@
+---
+/** Section h2 from a content.ts title array; the last line steps down to z7 (Contato overrides it to the signal). */
+interface Props {
+  title: readonly string[];
+  id: string;
+}
+const { title, id } = Astro.props;
+const last = title[title.length - 1];
+const head = title.slice(0, -1).join(' ');
+---
+
+<h2 class="h2 rv" id={id}>{head} <em>{last}</em></h2>

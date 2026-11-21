@@ -1,319 +1,335 @@
 ---
-import SecHead from '../SecHead.astro';
+import Title from '../Title.astro';
 import Txt from '../Txt.astro';
-import Arrow from '../Arrow.astro';
 import { projetos as p } from '../../content';
-const total = String(p.items.length).padStart(2, '0');
 ---
 
-<section id="projetos" class="sec" aria-labelledby="proj-t" data-proj>
-  <div class="wrap g12">
-    <div class="rv info">
-      <SecHead n={p.n} label={p.label} title={p.title} id="proj-t" />
-      <div class="count" aria-hidden="true"><span class="big" data-pn>01</span><span class="eb">/ {total}</span></div>
+<section id="projetos" class="sec pin" aria-labelledby="proj-t" data-track>
+  <div class="stick">
+    <div class="rail" data-rail>
+      <div class="intro">
+        <Title title={p.title} id="proj-t" />
+        <p class="lbl count"><span class="num" data-pn>01</span> / {String(p.items.length).padStart(2, '0')}</p>
+        <p class="txt">Cada folha recebe um projeto real: problema, resultado medido e captura da tela. Até lá, ficam em branco.</p>
+      </div>
       {
         p.items.map((it, i) => (
-          <div class="item" id={`proj-${i}`} role="tabpanel" aria-label={`Projeto 0${i + 1}`} hidden={i > 0} data-item>
-            <h3><Txt text={it.name} /></h3>
-            <dl class="txt">
-              <dt class="eb">Problema</dt>
-              <dd><Txt text={it.problem} /></dd>
-              <dt class="eb">Resultado</dt>
-              <dd><Txt text={it.result} /></dd>
-              <dt class="eb">Stack</dt>
-              <dd class="stk">{it.stack.map((s) => <span class="tagn">{s}</span>)}</dd>
+          <article class="card" data-card aria-labelledby={`proj-${i}`}>
+            <div class="shot dots">
+              <span class="cx" style="left:12px;top:12px" />
+              <span class="cx" style="right:12px;top:12px" />
+              <span class="cx" style="left:12px;bottom:12px" />
+              <span class="cx" style="right:12px;bottom:12px" />
+              <div class="wire" aria-hidden="true">
+                <span class="bar"><i /><i /><i /></span>
+                <span class="side" />
+                <span class="main"><b /><b /><b /></span>
+              </div>
+              <span class="aim" aria-hidden="true" />
+              <span class="chip ph-chip">{it.shot}</span>
+              <span class="lbl file">Arquivo 0{i + 1}</span>
+            </div>
+            <dl class="block">
+              <div class="nm">
+                <dt class="lbl">Projeto</dt>
+                <dd id={`proj-${i}`}><Txt text={it.name} /></dd>
+              </div>
+              <div>
+                <dt class="lbl">Problema</dt>
+                <dd><Txt text={it.problem} /></dd>
+              </div>
+              <div>
+                <dt class="lbl">Resultado</dt>
+                <dd><Txt text={it.result} /></dd>
+              </div>
+              <div>
+                <dt class="lbl">Stack</dt>
+                <dd class="stk">{it.stack.map((s) => <span class="chip"><Txt text={s} /></span>)}</dd>
+              </div>
             </dl>
-          </div>
+          </article>
         ))
       }
-      <div class="ctl">
-        <button type="button" class="gbtn sq" data-step="-1" aria-label="Projeto anterior"><span class="flip"><Arrow /></span></button>
-        <button type="button" class="gbtn sq" data-step="1" aria-label="Próximo projeto"><Arrow /></button>
-        <div role="tablist" aria-label="Projetos" class="dots">
-          {
-            p.items.map((_, i) => (
-              <button type="button" role="tab" class="dot" aria-label={`Projeto 0${i + 1}`} aria-controls={`proj-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-dot={i} />
-            ))
-          }
-        </div>
+      <div class="end">
+        <span class="lbl">{p.more}</span>
+        <span class="note">{p.rule}</span>
       </div>
     </div>
-
-    <div class="stage rv" style="--d:150ms" aria-hidden="true">
-      {
-        p.items.map((it, i) => (
-          <div class="gc clip card" data-card data-pos={i}>
-            <span class="grid-bg" />
-            <span class="hatchb corner" />
-            <span class="tagn file">Arquivo 0{i + 1}</span>
-            <span class="ring" />
-            <span class="v" />
-            <span class="h" />
-            <span class="chip shot">{it.shot}</span>
-            <span class="eb idx">+ {i + 1}/{p.items.length}</span>
-          </div>
-        ))
-      }
-    </div>
-
-    <div class="rv eb band-note">
-      <span>{p.more}</span><span>{p.rule}</span>
-    </div>
+    <div class="wrap meter" aria-hidden="true"><i data-meter></i></div>
   </div>
 </section>
 
 <style>
-  .g12 {
-    row-gap: 48px;
-    align-items: center;
+  .pin {
+    height: 340vh;
+    padding: 0;
   }
-  .info {
-    grid-column: 1 / span 5;
+  .stick {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    justify-content: center;
+    gap: 28px;
+  }
+  .rail {
+    display: flex;
+    align-items: stretch;
+    gap: 28px;
+    padding-inline: max(var(--gutter), calc((100vw - 1328px) / 2));
+    width: max-content;
+    perspective: 1600px;
+    will-change: transform;
+  }
+  .intro {
+    width: min(420px, 80vw);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 22px;
+    padding-bottom: 8px;
   }
   .count {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    margin-top: 8px;
-  }
-  .big {
-    font-weight: 300;
-    font-size: 56px;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-  }
-  .count .eb {
-    color: var(--mut2);
-  }
-  .item {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .item[hidden] {
-    display: none;
-  }
-  h3 {
     margin: 0;
-    font-weight: 300;
-    font-size: 30px;
-    letter-spacing: -0.02em;
   }
-  dl {
+  .count .num {
+    font-size: 64px;
+    font-weight: 600;
+    color: var(--sig-hi);
+    margin-right: 6px;
+    vertical-align: -0.1em;
+  }
+  .card {
+    width: min(58vw, 760px);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: min(64svh, 600px);
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    background: rgba(7, 9, 12, 0.88);
+    transform: rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
+    transform-origin: center;
+    overflow: hidden;
+  }
+  .shot {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  /* Wireframe of an interface, drawn in the sheet's own construction lines. */
+  .wire {
+    position: absolute;
+    inset: 13% 12%;
+    display: grid;
+    grid-template-columns: 22% 1fr;
+    grid-template-rows: 34px 1fr;
+    gap: 10px;
+    opacity: 0.55;
+  }
+  .wire > span {
+    border: 1px dashed rgba(201, 205, 211, 0.35);
+  }
+  .bar {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding-left: 10px;
+  }
+  .bar i {
+    width: 7px;
+    height: 7px;
+    border: 1px solid rgba(201, 205, 211, 0.5);
+    border-radius: 50%;
+  }
+  .main {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 10px;
+    align-content: start;
+  }
+  .main b {
+    height: 70px;
+    border: 1px solid rgba(201, 205, 211, 0.2);
+    background: repeating-linear-gradient(-45deg, rgba(201, 205, 211, 0.1) 0 1px, transparent 1px 6px);
+  }
+  .aim {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border: 1px solid rgba(var(--sigrgb), 0.6);
+    border-radius: 50%;
+  }
+  .aim::before,
+  .aim::after {
+    content: '';
+    position: absolute;
+    background: rgba(var(--sigrgb), 0.6);
+  }
+  .aim::before {
+    left: 50%;
+    top: -20px;
+    bottom: -20px;
+    width: 1px;
+  }
+  .aim::after {
+    top: 50%;
+    left: -20px;
+    right: -20px;
+    height: 1px;
+  }
+  .ph-chip {
+    position: relative;
+    background: var(--z1);
+    border-style: dashed;
+  }
+  .file {
+    position: absolute;
+    left: 28px;
+    bottom: 22px;
+  }
+  .block {
     margin: 0;
     display: grid;
-    grid-template-columns: 110px minmax(0, 1fr);
-    font-size: 15px;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
   }
-  dt,
+  .block > div {
+    padding: 16px 18px 18px;
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .block > div:first-child {
+    border-left: 0;
+  }
   dd {
     margin: 0;
-    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--body);
   }
-  dt {
-    padding: 14px 0;
-    color: var(--mut2);
-  }
-  dd {
-    padding: 12px 0;
-  }
-  dt:last-of-type,
-  dd:last-of-type {
-    border-bottom: 1px solid var(--line);
+  .nm dd {
+    font-family: var(--cond);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--ink);
   }
   .stk {
     display: flex;
-    gap: 6px;
     flex-wrap: wrap;
-  }
-  .ctl {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-top: 8px;
-  }
-  .sq {
-    width: 50px;
-    padding: 0;
-  }
-  .flip {
-    display: inline-flex;
-    rotate: 180deg;
-  }
-  .dots {
-    display: flex;
     gap: 6px;
-    margin-left: 8px;
   }
-  /* A 28px pill in a fixed 36×24 hit area; the clip shows 8px of it until selected,
-     so nothing animates layout. */
-  .dot {
-    position: relative;
-    width: 36px;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
+  .stk .chip {
+    min-height: 26px;
+    font-size: 10px;
   }
-  .dot::before {
-    content: '';
-    position: absolute;
-    left: 4px;
-    top: 8px;
-    width: 28px;
-    height: 8px;
-    background: var(--line2);
-    clip-path: inset(0 20px 0 0 round 999px);
-    transition: clip-path 0.5s var(--ease), background-color 0.5s var(--ease);
+  .end {
+    width: min(340px, 70vw);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding-left: 28px;
+    border-left: 1px dashed var(--line2);
   }
-  .dot[aria-selected='true']::before {
-    clip-path: inset(0 round 999px);
-    background: var(--ink);
+  .meter {
+    width: calc(100% - 2 * var(--gutter));
+    height: 1px;
+    background: var(--line);
+  }
+  .meter i {
+    display: block;
+    height: 1px;
+    background: var(--sig);
+    transform-origin: left;
+    scale: var(--p, 0) 1;
   }
 
-  .stage {
-    grid-column: 6 / span 7;
-    position: relative;
-    height: 560px;
-    perspective: 1600px;
-  }
-  .card {
-    position: absolute;
-    inset: auto 0 30px;
-    height: 440px;
-    border-radius: 28px;
-    /* Opaque: stacked glass would show the cards behind through it. */
-    background: linear-gradient(180deg, var(--g1), var(--g2)), var(--bg);
-    transform-origin: 50% 100%;
-    transition: transform 0.8s var(--ease), opacity 0.8s var(--ease), filter 0.8s var(--ease);
-  }
-  .card[data-pos='0'] {
-    z-index: 3;
-  }
-  .card[data-pos='1'] {
-    z-index: 2;
-    transform: translateY(-34px) translateZ(-110px) rotateX(2deg);
-    opacity: 0.72;
-    filter: blur(2px);
-  }
-  .card[data-pos='2'] {
-    z-index: 1;
-    transform: translateY(-68px) translateZ(-220px) rotateX(4deg);
-    opacity: 0.44;
-    filter: blur(4px);
-  }
-  .card > span {
-    position: absolute;
-  }
-  .grid-bg {
-    inset: 0;
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-  .corner {
-    right: 0;
-    top: 0;
-    width: 40%;
-    height: 64px;
-    border-left: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .file {
-    left: 20px;
-    top: 18px;
-  }
-  .ring {
-    left: 50%;
-    top: 50%;
-    width: 64px;
-    height: 64px;
-    margin: -64px 0 0 -32px;
-    border-radius: 999px;
-    border: 1px solid var(--cx);
-  }
-  .v {
-    left: 50%;
-    top: 50%;
-    width: 1px;
-    height: 96px;
-    margin-top: -80px;
-    background: var(--cx);
-    opacity: 0.5;
-  }
-  .h {
-    left: 50%;
-    top: 50%;
-    width: 96px;
-    height: 1px;
-    margin: -32px 0 0 -48px;
-    background: var(--cx);
-    opacity: 0.5;
-  }
-  .shot {
-    left: 50%;
-    top: 50%;
-    translate: -50% 24px;
-    border-style: dashed;
-    height: 36px;
-  }
-  .idx {
-    left: 20px;
-    bottom: 18px;
-    color: var(--mut2);
-  }
-  .band-note {
-    grid-column: 1 / span 12;
-  }
   @media (max-width: 900px) {
-    .stage {
-      height: 420px;
-    }
     .card {
-      height: 340px;
+      width: 84vw;
+      height: 66svh;
     }
-    .shot {
-      font-size: 10px;
+    .block {
+      grid-template-columns: 1fr 1fr;
+    }
+    .block > div:nth-child(3) {
+      border-left: 0;
+    }
+    .block > div:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+    .block > div {
+      padding: 12px 14px;
+    }
+    .wire {
+      inset: 14% 8%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin {
+      height: auto;
+    }
+    .stick {
+      position: relative;
+      height: auto;
+      padding: 120px 0;
+    }
+    .rail {
+      width: auto;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    .rail > * {
+      scroll-snap-align: center;
+      flex: 0 0 auto;
     }
   }
 </style>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-proj]');
-  if (root) {
-    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+  import { onPin } from '../../scripts/pin';
+
+  const root = document.querySelector<HTMLElement>('[data-track]');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const rail = root.querySelector<HTMLElement>('[data-rail]')!;
     const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
-    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
-    const num = root.querySelector('[data-pn]')!;
-    const n = items.length;
-    let cur = 0;
-    const show = (i: number, focus = false) => {
-      cur = (i + n) % n;
-      items.forEach((el, k) => (el.hidden = k !== cur));
-      cards.forEach((el, k) => (el.dataset.pos = String((k - cur + n) % n)));
-      dots.forEach((el, k) => {
-        el.setAttribute('aria-selected', String(k === cur));
-        el.tabIndex = k === cur ? 0 : -1;
+    const pn = root.querySelector('[data-pn]')!;
+    const meter = root.querySelector<HTMLElement>('.meter')!;
+    let span = 0;
+    const measure = () => (span = Math.max(0, rail.scrollWidth - innerWidth));
+    new ResizeObserver(measure).observe(rail);
+    addEventListener('resize', measure);
+    measure();
+    const tilt = innerWidth < 900 ? 10 : 28;
+    onPin(root, (p) => {
+      // Ease the ends so the rail settles instead of stopping dead.
+      const e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      const x = -e * span;
+      rail.style.transform = `translate3d(${x}px,0,0)`;
+      meter.style.setProperty('--p', String(p));
+      let best = 0;
+      let bd = Infinity;
+      cards.forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        const d = (r.left + r.width / 2 - innerWidth / 2) / innerWidth;
+        c.style.setProperty('--ry', `${(-d * tilt).toFixed(2)}deg`);
+        c.style.setProperty('--tz', `${(-Math.abs(d) * 160).toFixed(1)}px`);
+        if (Math.abs(d) < bd) {
+          bd = Math.abs(d);
+          best = i;
+        }
       });
-      if (focus) dots[cur].focus();
-      num.textContent = String(cur + 1).padStart(2, '0');
-    };
-    root.addEventListener('click', (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-step],[data-dot],[data-card]');
-      if (!t) return;
-      if (t.dataset.step) show(cur + Number(t.dataset.step));
-      else if (t.dataset.dot) show(Number(t.dataset.dot));
-      else show(cur + 1);
-    });
-    root.querySelector('[role=tablist]')!.addEventListener('keydown', (e) => {
-      const k = (e as KeyboardEvent).key;
-      if (k === 'ArrowRight' || k === 'ArrowLeft') {
-        e.preventDefault();
-        show(cur + (k === 'ArrowRight' ? 1 : -1), true);
-      }
+      pn.textContent = String(best + 1).padStart(2, '0');
     });
   }
 </script>

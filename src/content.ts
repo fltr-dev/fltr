@@ -38,8 +38,6 @@ export const hero = {
   secondary: { label: 'Ver como funciona', href: '#rota' },
   tagsLeft: ['FLTR · Desenvolvimento de software', 'Sistemas · Apps · Integrações'],
   tagsRight: ['Sob medida', 'Atendimento remoto'],
-  photoAlt:
-    'Montanha nevada à noite, com um pico central iluminado por luz fria e cordilheiras na névoa ao redor.',
   peakLabel: 'Pico · alvo',
   hud: {
     title: 'Ciclo de entrega',
@@ -146,10 +144,7 @@ export const entrega = {
     { dir: 'docs/', t: 'Uso e manutenção, sem enrolação' },
     { dir: 'suporte/', t: 'Suporte pós-entrega · [período a definir]' },
   ],
-  before: 'Hoje · planilhas, abas, mensagens',
-  after: 'Com sistema · um lugar só',
-  hint: 'Mova o cursor',
-  alt: 'Comparação: à esquerda, ruído de caracteres que representa planilhas e mensagens soltas; à direita, linhas organizadas que representam um sistema.',
+  alt: 'Módulo em seis camadas, de repositório a suporte, que se fecham numa peça só conforme a página rola.',
 };
 
 export const projetos = {
@@ -171,7 +166,7 @@ export const projetos = {
 export const rota = {
   n: '05',
   label: 'Rota',
-  title: ['A rota até o cume.'],
+  title: ['A rota até', 'o cume.'],
   cycle: '[a definir]',
   alt: 'Perfil de elevação com quatro campos: entendimento, arquitetura, código e entrega, do campo base ao cume.',
   steps: [

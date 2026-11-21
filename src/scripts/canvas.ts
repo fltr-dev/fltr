@@ -84,8 +84,8 @@ export function canvasLoop(cv: HTMLCanvasElement, draw: (f: Frame) => void) {
     const cs = getComputedStyle(cv);
     ink = {
       ink: cs.getPropertyValue('--ink').trim(),
-      sig: cs.getPropertyValue('--sig2').trim(),
-      light: document.documentElement.dataset.theme === 'light',
+      sig: cs.getPropertyValue('--sig-hi').trim(),
+      light: false,
     };
   };
   const size = () => {

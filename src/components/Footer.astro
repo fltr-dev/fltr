@@ -1,46 +1,100 @@
 ---
 import Monogram from './Monogram.astro';
 import { site } from '../content';
+const year = new Date().getFullYear();
 ---
 
 <footer class="foot">
-  <div class="wrap row">
-    <Monogram />
-    <span>© {new Date().getFullYear()} {site.name}</span>
-    {site.social.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label} ↗</a>)}
-    <span class="hatch" aria-hidden="true"></span>
-    <span class="sig">{site.signature}</span>
+  <div class="wrap">
+    <div class="sig" aria-hidden="true">{site.signature}</div>
+    <dl class="block">
+      <div class="mark"><Monogram size={40} /><span class="word">{site.name}</span></div>
+      <div><dt class="lbl">Desenho</dt><dd>Software sob medida</dd></div>
+      <div><dt class="lbl">Folhas</dt><dd>08</dd></div>
+      <div><dt class="lbl">Revisão</dt><dd>{year}</dd></div>
+      <div>
+        <dt class="lbl">Perfis</dt>
+        <dd class="links">{site.social.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label} ↗</a>)}</dd>
+      </div>
+      <div><dt class="lbl">Contato</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+    </dl>
+    <p class="lbl copy">© {year} {site.name}</p>
   </div>
 </footer>
 
 <style>
   .foot {
-    border-top: 1px solid var(--line);
-    background: var(--bg);
+    position: relative;
+    padding: 40px 0 28px;
+    background: linear-gradient(180deg, transparent, var(--z0) 30%);
   }
-  .row {
+  .sig {
+    font-family: var(--cond);
+    font-weight: 700;
+    font-size: clamp(64px, 13.4vw, 220px);
+    line-height: 0.8;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201, 205, 211, 0.3);
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  /* The drawing's title block. */
+  .block {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1.4fr repeat(3, 0.7fr) 1.2fr 1.4fr;
+    gap: 1px;
+    background: var(--line2);
+    border: 1px solid var(--line2);
+  }
+  .block > div {
+    padding: 14px 16px;
+    background: var(--z0);
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .mark {
+    flex-direction: row !important;
     align-items: center;
-    gap: 16px 32px;
-    padding-block: 28px;
+    gap: 12px !important;
+  }
+  .word {
+    font: 600 28px/1 var(--cond);
+    letter-spacing: 0.06em;
+  }
+  dd {
+    margin: 0;
     font-size: 14px;
-    color: var(--mut);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
   }
   a {
-    padding-block: 12px;
+    display: inline-block;
+    padding-block: 4px;
     transition: color 0.3s var(--ease);
   }
   a:hover {
-    color: var(--ink);
+    color: var(--sig-hi);
   }
-  .hatch {
-    margin-left: auto;
-    width: 56px;
-    height: 14px;
-    border-radius: 3px;
+  .copy {
+    margin: 16px 0 0;
   }
-  .sig {
-    color: var(--ink);
+  @media (max-width: 900px) {
+    .block {
+      grid-template-columns: 1fr 1fr;
+    }
+    .mark,
+    .block > div:last-child {
+      grid-column: 1 / -1;
+    }
   }
 </style>

@@ -1,78 +1,40 @@
 @import '@fontsource-variable/geist/wght.css';
 @import '@fontsource-variable/geist-mono/wght.css';
+@import '@fontsource-variable/big-shoulders-display';
 
 /* ─── Tokens ──────────────────────────────────────────────────────────────
-   One set of names, two themes. Everything below reads only these. */
-:root,
-[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #060709;
-  --bgrgb: 6, 7, 9;
-  --ink: #f4f5f7;
-  --body: #9aa0aa;
-  --mut: #8a909a;
-  --mut2: #6f757e;
-  --line: rgba(255, 255, 255, 0.09);
-  --line2: rgba(255, 255, 255, 0.18);
-  --g1: rgba(255, 255, 255, 0.055);
-  --g2: rgba(255, 255, 255, 0.018);
-  --gsh: 0 24px 60px rgba(0, 0, 0, 0.35);
-  --gin: rgba(255, 255, 255, 0.07);
-  --hatch: rgba(214, 224, 245, 0.32);
-  --hatchb: rgba(214, 224, 245, 0.12);
-  --sig: #7f95ff;
-  --sig2: #afc0ff;
-  --btnbg: #f4f5f7;
-  --btnfg: #07080b;
-  --arrow: #4d6bff;
-  --cx: rgba(232, 234, 238, 0.6);
-  --chipbg: rgba(255, 255, 255, 0.04);
-  --chipfg: #b4b9c1;
-  --spot: 127, 149, 255;
-  --grid: none;
-  --glow: rgba(77, 107, 255, 0.4);
-  --noise: 0.045;
-}
-
-[data-theme='light'] {
-  color-scheme: light;
-  --bg: #eef1f6;
-  --bgrgb: 238, 241, 246;
-  --ink: #0b0d12;
-  --body: #4a5160;
-  --mut: #5c6372;
-  --mut2: #6b7282;
-  --line: rgba(11, 13, 18, 0.12);
-  --line2: rgba(11, 13, 18, 0.24);
-  --g1: rgba(255, 255, 255, 0.9);
-  --g2: rgba(255, 255, 255, 0.62);
-  --gsh: 0 22px 50px rgba(30, 44, 90, 0.12);
-  --gin: rgba(255, 255, 255, 0.95);
-  --hatch: rgba(20, 35, 63, 0.38);
-  --hatchb: rgba(20, 35, 63, 0.14);
-  --sig: #2a44f0;
-  --sig2: #2a44f0;
-  --btnbg: #0b0d12;
-  --btnfg: #f4f5f7;
-  --arrow: #2a44f0;
-  --cx: rgba(11, 13, 18, 0.6);
-  --chipbg: rgba(11, 13, 18, 0.045);
-  --chipfg: #3a4150;
-  --spot: 42, 68, 240;
-  --grid: linear-gradient(rgba(11, 13, 18, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(11, 13, 18, 0.04) 1px, transparent 1px);
-  --glow: rgba(42, 68, 240, 0.3);
-  --noise: 0.06;
-}
-
+   One dark world. Tone comes only from the eleven-step zone ramp (z0–z10);
+   the single hue is the electric-blue signal. */
 :root {
+  color-scheme: dark;
+  --z0: #030406;
+  --z1: #07090c;
+  --z2: #0c0f14;
+  --z3: #141820;
+  --z4: #1e232c;
+  --z5: #2c323d;
+  --z6: #454c58;
+  --z7: #6e7581;
+  --z8: #9aa0aa;
+  --z9: #c9cdd3;
+  --z10: #f2f4f7;
+
+  --bg: var(--z0);
+  --ink: var(--z10);
+  --body: var(--z8);
+  --mut: #858c97;
+  --line: rgba(201, 205, 211, 0.1);
+  --line2: rgba(201, 205, 211, 0.22);
+
+  --sig: #3d8bff;
+  --sig-hi: #8cc8ff;
+  --sigrgb: 61, 139, 255;
+
   --sans: 'Geist Variable', ui-sans-serif, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, monospace;
-  --navy: #14233f;
-  --navy-ink: #d6e0f5;
-  --navy-sig: #2a3e86;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --gutter: 64px;
+  --cond: 'Big Shoulders Display Variable', 'Geist Variable', sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: 56px;
 }
 
 /* ─── Base ────────────────────────────────────────────────────────────── */
@@ -85,28 +47,37 @@
 html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: var(--line2) var(--bg);
+  scrollbar-color: var(--z5) var(--z0);
+  scroll-padding-top: 88px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* Transparent so the fixed terrain canvas (z-index -1) shows through. */
+  background: transparent;
   color: var(--ink);
   font-family: var(--sans);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  caret-color: var(--sig);
 }
 
-/* Film grain over the whole page, rasterised once as a tile. */
+/* Scanline + grain over everything: the cyber layer, kept faint. */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  opacity: var(--noise);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px 3px);
 }
 
 a {
@@ -116,12 +87,13 @@ a {
 
 ::selection {
   background: var(--sig);
-  color: var(--bg);
+  color: var(--z0);
 }
 
 :focus-visible {
-  outline: 2px solid var(--sig);
-  outline-offset: 3px;
+  outline: 1px solid var(--sig);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px rgba(var(--sigrgb), 0.18);
 }
 
 .sr-only {
@@ -134,62 +106,78 @@ a {
 }
 
 .wrap {
-  max-width: 1312px;
+  max-width: 1328px;
   margin: 0 auto;
   padding-inline: var(--gutter);
   box-sizing: content-box;
 }
 
-/* ─── Shared atoms ────────────────────────────────────────────────────── */
-.eb {
+/* ─── Type ────────────────────────────────────────────────────────────── */
+/* Mono is for measurement only: coordinates, counts, sheet codes, field prompts. */
+.lbl {
   font-family: var(--mono);
   font-weight: 500;
   font-size: 11px;
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+  color: var(--mut);
 }
-
-.tagn {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 7px;
-  background: var(--navy);
-  color: var(--navy-ink);
-  font-family: var(--mono);
+.h2 {
+  margin: 0;
+  font-family: var(--cond);
   font-weight: 500;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: clamp(48px, 5.8vw, 92px);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
-  white-space: nowrap;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.h2 em {
+  font-style: normal;
+  color: var(--z7);
+}
+.txt {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--body);
+  text-wrap: pretty;
+  max-width: 62ch;
+}
+.num {
+  font-family: var(--cond);
   font-variant-numeric: tabular-nums;
 }
 
-.hatch {
-  background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 7px);
-}
-.hatchb {
-  background: repeating-linear-gradient(-45deg, var(--hatchb) 0 1px, transparent 1px 9px);
-}
-
-/* Glass: only over imagery or other planes, where the blur has something to read. */
-.gc {
+/* ─── Atoms ───────────────────────────────────────────────────────────── */
+/* Glass: only where a live layer (terrain, traces, module) sits behind it. */
+.glass {
   position: relative;
-  border-radius: 24px;
-  background: linear-gradient(180deg, var(--g1), var(--g2));
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(20, 24, 32, 0.62), rgba(7, 9, 12, 0.5));
   border: 1px solid var(--line);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  box-shadow: inset 0 1px 0 var(--gin), var(--gsh);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 60px -20px rgba(0, 0, 0, 0.7);
 }
 
-/* Corner registration mark. */
+/* Blueprint field: a dot lattice at 24px. */
+.dots {
+  background-image: radial-gradient(circle at 1px 1px, rgba(201, 205, 211, 0.16) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+}
+.hatch {
+  background: repeating-linear-gradient(-45deg, rgba(201, 205, 211, 0.28) 0 1px, transparent 1px 6px);
+}
+
+/* Registration mark at a corner. */
 .cx {
   position: absolute;
-  width: 13px;
-  height: 13px;
+  width: 11px;
+  height: 11px;
   pointer-events: none;
   z-index: 3;
 }
@@ -197,98 +185,229 @@ a {
 .cx::after {
   content: '';
   position: absolute;
-  background: var(--cx);
+  background: rgba(201, 205, 211, 0.55);
 }
 .cx::before {
-  left: 6px;
-  top: 0;
+  left: 5px;
   width: 1px;
-  height: 13px;
+  height: 11px;
 }
 .cx::after {
-  top: 6px;
-  left: 0;
+  top: 5px;
   height: 1px;
-  width: 13px;
+  width: 11px;
+}
+
+/* Primary: solid signal block, bracketed corners, a scan sweeps on hover. */
+.btn {
+  --b: var(--z10);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--sig);
+  color: #fff;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+  transition: box-shadow 0.5s var(--ease), background-color 0.3s;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--b), var(--b)) 0 0 / 8px 1px no-repeat,
+    linear-gradient(var(--b), var(--b)) 0 0 / 1px 8px no-repeat,
+    linear-gradient(var(--b), var(--b)) 100% 100% / 8px 1px no-repeat,
+    linear-gradient(var(--b), var(--b)) 100% 100% / 1px 8px no-repeat;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%) 120% 0 / 300% 100% no-repeat;
+  transition: background-position 0.9s var(--ease);
+}
+.btn:hover {
+  box-shadow: 0 16px 40px -12px rgba(var(--sigrgb), 0.7);
+}
+.btn:hover::after {
+  background-position: -20% 0;
+}
+.btn svg {
+  transition: translate 0.5s var(--ease);
+}
+.btn:hover svg {
+  translate: 4px 0;
+}
+
+/* Ghost: dashed outline, the drawing's construction line. */
+.btn-g {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 2px;
+  border: 1px dashed rgba(201, 205, 211, 0.4);
+  background: rgba(3, 4, 6, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.4s var(--ease), color 0.4s var(--ease);
+}
+.btn-g:hover {
+  border-style: solid;
+  border-color: var(--sig);
+  color: var(--sig-hi);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 30px;
+  min-height: 32px;
   padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--chipbg);
-  font-family: var(--mono);
-  font-weight: 500;
-  font-size: 11px;
+  border-radius: 2px;
+  border: 1px solid var(--line2);
+  background: rgba(3, 4, 6, 0.4);
+  font: 500 11px/1.2 var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--chipfg);
-  white-space: nowrap;
+  color: var(--z9);
 }
 
-/* Primary: solid pill, the arrow coin turns on hover. */
-.pbtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 50px;
-  padding: 0 7px 0 22px;
-  border-radius: 999px;
-  border: 0;
-  background: var(--btnbg);
-  color: var(--btnfg);
-  font: 500 15px/1 var(--sans);
-  white-space: nowrap;
+/* Toggle chip: a native checkbox or radio wearing a chip. */
+label.tog {
+  position: relative;
   cursor: pointer;
-  transition: box-shadow 0.5s var(--ease);
+  min-height: 42px;
+  padding: 10px 16px 10px 36px;
+  font: 400 14px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
 }
-.pbtn:hover {
-  box-shadow: 0 0 0 6px rgba(var(--spot), 0.16), 0 14px 44px var(--glow);
+label.tog::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: 0 -50%;
+  border: 1px solid var(--z7);
+  transition: background-color 0.3s, border-color 0.3s;
 }
-.pbtn .ar {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background: var(--arrow);
-  color: #fff;
-  transition: transform 0.5s var(--ease);
+label.tog:hover {
+  border-color: var(--z7);
 }
-.pbtn:hover .ar {
-  transform: rotate(-45deg);
+label.tog input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
-
-/* Ghost: outline over glass. */
-.gbtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 50px;
-  padding: 0 22px;
-  border-radius: 999px;
-  border: 1px solid var(--line2);
-  background: var(--chipbg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+label.tog:has(:checked) {
+  border-color: var(--sig);
   color: var(--ink);
-  font: 400 15px/1 var(--sans);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 0.4s var(--ease);
+  background: rgba(var(--sigrgb), 0.12);
 }
-.gbtn:hover {
-  border-color: var(--ink);
+label.tog:has(:checked)::before {
+  background: var(--sig);
+  border-color: var(--sig);
+}
+label.tog:has(:focus-visible) {
+  outline: 1px solid var(--sig);
+  outline-offset: 4px;
+}
+
+/* Unconfirmed fact: visible, dashed, never mistaken for a claim. */
+.ph {
+  color: var(--mut);
+  text-decoration: underline dashed rgba(201, 205, 211, 0.4);
+  text-underline-offset: 4px;
+}
+.note {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px dashed rgba(201, 205, 211, 0.32);
+  font: 500 10.5px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.note::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--sig);
+}
+
+/* ─── Section shell ───────────────────────────────────────────────────── */
+.sec {
+  position: relative;
+  padding: 140px 0;
+}
+.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+/* Reveal: armed only with JS and motion allowed (Page sets data-rv). */
+.rv {
+  transition: opacity 1s var(--ease), translate 1s var(--ease), filter 1s var(--ease), clip-path 1.2s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+[data-rv] .sec:not(.in) .rv {
+  opacity: 0;
+  translate: 0 24px;
+  filter: blur(8px);
+}
+[data-rv] .sec:not(.in) .h2.rv {
+  clip-path: inset(-30% -4% 130% -4%);
+  translate: 0 0;
+  filter: none;
+}
+/* Generous insets so accents and descenders are never cut by the reveal. */
+.h2.rv {
+  clip-path: inset(-30% -4% -30% -4%);
 }
 
 @media (max-width: 900px) {
   :root {
     --gutter: 20px;
+  }
+  .sec {
+    padding: 96px 0;
+  }
+  .g12 {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+  .g12 > * {
+    grid-column: 1 / -1 !important;
   }
   .hide-m {
     display: none !important;
@@ -302,167 +421,5 @@ a {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-  }
-}
-
-/* ─── Sections ────────────────────────────────────────────────────────── */
-html {
-  scroll-padding-top: 96px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
-.sec {
-  position: relative;
-  padding: 120px 0;
-  background-color: var(--bg);
-  background-image: var(--grid);
-  background-size: 48px 48px;
-}
-.g12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 20px;
-}
-.sec-head {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.sec-tag {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.sec-tag .hatch {
-  width: 64px;
-  height: 14px;
-  border-radius: 3px;
-}
-.h2 {
-  margin: 0;
-  font-weight: 300;
-  font-size: clamp(42px, 5.2vw, 78px);
-  letter-spacing: -0.045em;
-  line-height: 1;
-  color: var(--ink);
-  text-wrap: balance;
-}
-.txt {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--body);
-  text-wrap: pretty;
-}
-/* Unconfirmed fact: visible, dashed, never mistaken for a claim. */
-.ph {
-  color: var(--mut);
-  border-bottom: 1px dashed var(--line2);
-}
-.tagd {
-  align-self: flex-start;
-  outline: 1px dashed rgba(214, 224, 245, 0.45);
-  outline-offset: -1px;
-  background: rgba(20, 35, 63, 0.7);
-}
-.clip {
-  overflow: hidden;
-}
-/* Dashed footnote band under a block. */
-.band-note {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 18px 22px;
-  border-radius: 18px;
-  border: 1px dashed var(--line2);
-  color: var(--mut);
-}
-.band-note > * {
-  background: var(--bg);
-  padding: 2px 4px;
-}
-
-/* Pointer spotlight on glass cards; --sx/--sy set by Page's script. */
-.spot::before,
-.spot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.spot::before {
-  z-index: 0;
-  background: radial-gradient(420px circle at var(--sx, -600px) var(--sy, -600px), rgba(var(--spot), 0.14), transparent 60%);
-}
-.spot::after {
-  z-index: 2;
-  padding: 1px;
-  background: radial-gradient(260px circle at var(--sx, -600px) var(--sy, -600px), rgba(var(--spot), 0.75), transparent 70%);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.spot > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Toggle chip: a real checkbox or radio wearing a chip. */
-label.tog {
-  position: relative;
-  cursor: pointer;
-  height: auto;
-  min-height: 38px;
-  padding: 9px 14px;
-  font-size: 12px;
-  line-height: 1.25;
-  white-space: normal;
-  letter-spacing: 0.04em;
-  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
-}
-label.tog:hover {
-  border-color: var(--line2);
-}
-label.tog input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-label.tog:has(:checked) {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-}
-label.tog:has(:focus-visible) {
-  outline: 2px solid var(--sig);
-  outline-offset: 3px;
-}
-
-/* Reveal: only armed when JS runs and motion is allowed (Page's script sets data-rv). */
-.rv {
-  transition: opacity 0.9s var(--ease), translate 0.9s var(--ease), filter 0.9s var(--ease);
-  transition-delay: var(--d, 0ms);
-}
-[data-rv] .sec:not(.in) .rv {
-  opacity: 0;
-  translate: 0 28px;
-  filter: blur(12px);
-}
-
-@media (max-width: 900px) {
-  .sec {
-    padding: 88px 0;
-  }
-  .g12 {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 40px;
-  }
-  .g12 > * {
-    grid-column: 1 / -1 !important;
   }
 }

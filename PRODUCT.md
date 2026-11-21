@@ -10,7 +10,8 @@ web
 
 Astro (TypeScript strict), saída estática, deploy na Vercel pela integração com o Git;
 domínio `fltr.com.br`. Mantido no redesign de novembro de 2026: o site é de conteúdo e
-os efeitos (ASCII, dithering, mira) são Canvas 2D e CSS, sem framework de UI. O único
+no redesign dark tech os efeitos passaram a three.js (terreno topográfico e módulo), Canvas 2D,
+SVG e CSS, ainda sem framework de UI. O único
 trecho com servidor é a rota do formulário de contato (adaptador Vercel).
 
 ## Users
@@ -54,8 +55,8 @@ primeira conversa acontece por videochamada ou por escrito.
 
 ## Capabilities and Constraints
 
-- Landing de uma página, em português do Brasil, com duas variantes de tema do mesmo
-  código: escuro (V5, rota `/`) e claro (V6, rota `/light`).
+- Landing de uma página, em português do Brasil, só com tema escuro (decisão do dono no
+  redesign dark tech; `/light` redireciona para `/`).
 - Contato: formulário que envia o briefing por e-mail para `contato@fltr.com.br` (o
   endereço ainda precisa ser criado ou redirecionado pelo dono, e o domínio verificado
   no provedor de envio).
@@ -77,10 +78,11 @@ primeira conversa acontece por videochamada ou por escrito.
 
 ## Evidence on Hand
 
-- Foto do hero: `src/assets/hero/hero-dark.jpg` (2400×1350, montanha noturna). A clara,
-  `hero-light.jpg`, é gerada dela por `scripts/hero-light.mjs`; a versão clara original
-  fornecida (com artefatos de halo e borrão) segue em `referencias/img/`, fora do git.
-- Protótipos finais: `referencias/design/V5.dc.html` e `V6.dc.html`.
+- Foto da montanha noturna: `src/assets/hero/hero-dark.jpg` (2400×1350). Saiu da página no
+  redesign dark tech (o hero agora é o terreno em WebGL); segue só como base de `public/og.jpg`.
+- Protótipos do redesign anterior: `referencias/design/V5.dc.html` e `V6.dc.html`. As
+  referências do redesign dark tech (terreno topográfico, módulo explodido, seletor
+  isométrico, pôster cyberpunk) foram passadas na conversa, não estão no repositório.
 
 Não existe, e não deve ser inventado: cases, capturas de projetos, resultados numéricos,
 depoimentos, logos de clientes, preços, prazos, stack por camada, foto do Fernando.
@@ -99,6 +101,6 @@ Onde faltar, placeholder visível entre colchetes com a tag "sugerido — confir
 
 ## Accessibility & Inclusion
 
-Contraste AA nos dois temas, foco visível, navegação por teclado, `prefers-reduced-motion`
+Contraste AA, foco visível, navegação por teclado, `prefers-reduced-motion`
 respeitado em tudo (estado final já resolvido, sem animação), canvases decorativos com
 `aria-hidden` ou `aria-label`. Responsivo de 360 px a 2560 px.

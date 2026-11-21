@@ -5,7 +5,8 @@ mais do que ajuda.
 
 ## Stack
 
-Astro 7 + TypeScript strict, npm, sem framework de UI. Efeitos em Canvas 2D e CSS.
+Astro 7 + TypeScript strict, npm, sem framework de UI. Efeitos em three.js (terreno e
+módulo da Entrega), Canvas 2D (instrumento do Diagnóstico), SVG e CSS.
 Deploy na Vercel pela integração com o Git (cada push gera um preview; `main` vai para
 produção). Produto e restrições em `PRODUCT.md`.
 
@@ -18,9 +19,9 @@ produção). Produto e restrições em `PRODUCT.md`.
   o dev server do Astro caiu com access violation ao gerar as imagens AVIF sob demanda
 - `npm run check` — tipos (astro check)
 - `npm test` — validação do briefing (`src/lib/briefing.test.ts`, `node --test`)
-- `npm run capture` — screenshots desktop/mobile (escuro e claro) via playwright-core
+- `npm run capture` — screenshots desktop/mobile via playwright-core
   (Edge) em `.impeccable/review/`; o painel do navegador do app não compõe canvas.
-  `SECTIONS=1` fotografa também cada seção
+  `SECTIONS=1` fotografa também paradas de rolagem em cada seção (três nas fixadas)
 
 Textos do site ficam em `src/content.ts`; valor entre [colchetes] é placeholder e aparece
 tracejado na página até o dono confirmar. O formulário envia pelo Resend
@@ -30,7 +31,7 @@ tracejado na página até o dono confirmar. O formulário envia pelo Resend
 
 - Mensagens de commit e nomes de branch em inglês; documentação interna e conversa
   em português.
-- **O site é em português do Brasil** (decisão do redesign V5/V6). O `README.md` da
+- **O site é em português do Brasil** (decisão do redesign V5/V6; o tema claro saiu no redesign dark tech). O `README.md` da
   raiz segue em inglês, com `README.pt-BR.md` ao lado, porque o GitHub só renderiza o
   da raiz. Editou um dos dois READMEs, edite o outro na mesma passada — nada força a
   paridade.

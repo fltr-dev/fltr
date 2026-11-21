@@ -7,16 +7,16 @@ import { contato as c, site } from '../../content';
 
 <section id="contato" class="sec contato" aria-labelledby="cont-t">
   <div class="wrap">
-    <div class="gc clip rv box">
-      <canvas data-dots aria-hidden="true"></canvas>
-      <span class="cx" style="left:20px;top:20px"></span><span class="cx" style="right:20px;bottom:20px"></span>
+    <div class="glass rv box">
+      <span class="cx" style="left:-6px;top:-6px"></span><span class="cx" style="right:-6px;top:-6px"></span>
+      <span class="cx" style="left:-6px;bottom:-6px"></span><span class="cx" style="right:-6px;bottom:-6px"></span>
       <div class="cols">
         <div class="pitch">
-          <div class="brand"><Monogram size={26} /><span class="tagn">[ {c.n} ] {c.label}</span></div>
+          <div class="brand"><Monogram size={28} /><span class="lbl">{site.signature}</span></div>
           <div class="msg">
-            <h2 id="cont-t">{c.title}<br /><span>{c.title2}</span></h2>
+            <h2 class="h2" id="cont-t">{c.title} <em>{c.title2}</em></h2>
             <p class="txt">{c.body}</p>
-            <span class="tagn tagd">{c.note}</span>
+            <span class="note">{c.note}</span>
           </div>
           <div class="reach">
             <a href={`mailto:${site.email}`}>{site.email}</a>
@@ -25,27 +25,27 @@ import { contato as c, site } from '../../content';
         </div>
 
         <form class="term" method="post" action="/api/contato" data-form novalidate>
-          <div class="eb bar" aria-hidden="true"><i></i><i></i><i class="on"></i><span>{c.prompt}</span></div>
+          <div class="lbl bar" aria-hidden="true"><i></i><i></i><i class="on"></i><span>{c.prompt}</span></div>
           <div class="f">
-            <label class="eb" for="c-nome">$ Seu nome</label>
+            <label class="lbl" for="c-nome">$ Seu nome</label>
             <input id="c-nome" name="nome" class="fld" type="text" autocomplete="name" placeholder="Como posso te chamar" required maxlength="120" />
           </div>
           <div class="f">
-            <label class="eb" for="c-mail">$ E-mail</label>
+            <label class="lbl" for="c-mail">$ E-mail</label>
             <input id="c-mail" name="email" class="fld" type="email" autocomplete="email" placeholder="voce@empresa.com" required maxlength="200" />
           </div>
           <fieldset class="f">
-            <legend class="eb">$ O que você precisa?</legend>
+            <legend class="lbl">$ O que você precisa?</legend>
             <div class="opts">
               {c.needs.map((n, i) => <label class="chip tog"><input type="checkbox" name="precisa" value={n} checked={i === 0} />{n}</label>)}
             </div>
           </fieldset>
           <div class="f">
-            <label class="eb" for="c-msg">$ Em duas linhas, qual o problema?</label>
+            <label class="lbl" for="c-msg">$ Em duas linhas, qual o problema?</label>
             <textarea id="c-msg" name="mensagem" class="fld" rows="2" placeholder="Hoje fazemos X em planilhas e queremos..." required maxlength="2000"></textarea>
           </div>
           <fieldset class="f">
-            <legend class="eb">$ Quando quer começar?</legend>
+            <legend class="lbl">$ Quando quer começar?</legend>
             <div class="opts">
               {c.whens.map((w, i) => <label class="chip tog"><input type="radio" name="quando" value={w} checked={i === 0} />{w}</label>)}
             </div>
@@ -56,8 +56,8 @@ import { contato as c, site } from '../../content';
           </div>
           <input type="hidden" name="t" value="" data-t />
           <div class="send">
-            <button type="submit" class="pbtn" data-send>{c.send} <span class="ar"><Arrow /></span></button>
-            <p class="eb status" role="status" data-status></p>
+            <button type="submit" class="btn" data-send>{c.send} <Arrow /></button>
+            <p class="lbl status" role="status" data-status></p>
           </div>
         </form>
       </div>
@@ -70,17 +70,7 @@ import { contato as c, site } from '../../content';
     padding-bottom: 90px;
   }
   .box {
-    border-radius: 36px;
-  }
-  canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 58%;
-    height: 100%;
-    display: block;
-    opacity: 0.5;
-    mask-image: linear-gradient(90deg, #000 20%, transparent);
+    border-radius: 10px;
   }
   .cols {
     position: relative;
@@ -105,16 +95,12 @@ import { contato as c, site } from '../../content';
     flex-direction: column;
     gap: 24px;
   }
-  h2 {
-    margin: 0;
-    font-weight: 400;
-    font-size: clamp(44px, 5vw, 76px);
-    line-height: 1;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
+  .h2 {
+    font-size: clamp(52px, 6vw, 96px);
   }
-  h2 span {
-    color: var(--mut);
+  /* The close is the one heading that carries the signal. */
+  .h2 em {
+    color: var(--sig);
   }
   .msg .txt {
     max-width: 400px;
@@ -139,12 +125,12 @@ import { contato as c, site } from '../../content';
   }
 
   .term {
-    border-left: 1px solid var(--line2);
+    border-left: 1px solid var(--line);
     padding: clamp(28px, 5vw, 64px);
     display: flex;
     flex-direction: column;
     gap: 26px;
-    background: rgba(var(--bgrgb), 0.35);
+    background: rgba(3, 4, 6, 0.5);
   }
   .bar {
     display: flex;
@@ -174,7 +160,7 @@ import { contato as c, site } from '../../content';
     border: 0;
     min-width: 0;
   }
-  .f > .eb,
+  .f > .lbl,
   legend {
     color: var(--mut);
     padding: 0;
@@ -195,7 +181,7 @@ import { contato as c, site } from '../../content';
     border-radius: 0;
     padding: 12px 0 14px;
     color: var(--ink);
-    font: 300 19px/1.4 var(--sans);
+    font: 400 18px/1.4 var(--sans);
     outline: none;
     resize: none;
     transition: border-color 0.3s;
@@ -208,13 +194,11 @@ import { contato as c, site } from '../../content';
     outline-offset: 3px;
   }
   .fld::placeholder {
-    color: var(--mut2);
+    color: var(--mut);
   }
   .fld[aria-invalid='true'] {
     border-bottom-color: #ff8a8a;
-  }
-  :global([data-theme='light']) .fld[aria-invalid='true'] {
-    border-bottom-color: #c42b2b;
+    background: linear-gradient(0deg, rgba(255, 138, 138, 0.06), transparent);
   }
   .trap {
     position: absolute;
@@ -243,7 +227,7 @@ import { contato as c, site } from '../../content';
   .status[data-kind='err'] {
     color: var(--ink);
   }
-  .pbtn[aria-busy='true'] {
+  .btn[aria-busy='true'] {
     opacity: 0.6;
     cursor: progress;
   }
@@ -255,67 +239,11 @@ import { contato as c, site } from '../../content';
       border-left: 0;
       border-top: 1px solid var(--line2);
     }
-    canvas {
-      width: 100%;
-      height: 50%;
-      mask-image: linear-gradient(180deg, #000 20%, transparent);
-    }
   }
 </style>
 
 <script>
-  import { canvasLoop } from '../../scripts/canvas';
   import { contato as c } from '../../content';
-
-  // Halftone of the hero photo, a slow wave running across it.
-  const cv = document.querySelector<HTMLCanvasElement>('[data-dots]');
-  if (cv) {
-    const S = 9;
-    let lum: { W: number; H: number; cols: number; rows: number; L: Float32Array } | null = null;
-    let src: HTMLImageElement | null = null;
-    const active = () =>
-      [...document.querySelectorAll<HTMLImageElement>('[data-photo] img')].find((i) => i.offsetParent && i.complete && i.naturalWidth);
-    const sample = (img: HTMLImageElement, W: number, H: number) => {
-      const cols = Math.floor(W / S);
-      const rows = Math.floor(H / S);
-      const off = document.createElement('canvas');
-      off.width = cols;
-      off.height = rows;
-      const o = off.getContext('2d', { willReadFrequently: true })!;
-      // Crop: the peak and its flanks (source x 22–92%, y 2–82%).
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
-      o.drawImage(img, iw * 0.22, ih * 0.02, iw * 0.7, ih * 0.8, 0, 0, cols, rows);
-      const px = o.getImageData(0, 0, cols, rows).data;
-      const L = new Float32Array(cols * rows);
-      for (let i = 0; i < L.length; i++) L[i] = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) / 255;
-      src = img;
-      return { W, H, cols, rows, L };
-    };
-    canvasLoop(cv, ({ ctx, W, H, t, ink }) => {
-      const img = active();
-      if (img && (!lum || lum.W !== W || lum.H !== H || img !== src)) lum = sample(img, W, H);
-      if (!lum) return;
-      const wave = ((t * 0.00012) % 1.6) - 0.3;
-      ctx.fillStyle = ink.ink;
-      ctx.globalAlpha = ink.light ? 0.6 : 0.85;
-      ctx.beginPath();
-      for (let r = 0; r < lum.rows; r++) {
-        for (let q = 0; q < lum.cols; q++) {
-          let l = lum.L[r * lum.cols + q];
-          // Light theme samples the pale photo: dots mark the dark rock, open sky stays empty.
-          if (ink.light) l = Math.max(0, (1 - l - 0.22) / 0.78);
-          const dd = (q / lum.cols) * 0.7 + (r / lum.rows) * 0.3 - wave;
-          l = Math.min(1, l * (0.85 + (t ? 0.6 * Math.exp(-(dd * dd) / 0.002) : 0)));
-          const s = Math.round(l * (S - 2));
-          if (s < 1) continue;
-          const o = (S - s) / 2;
-          ctx.rect(q * S + o, r * S + o, s, s);
-        }
-      }
-      ctx.fill();
-    });
-  }
 
   // Briefing: validate here for quick feedback; the server validates again.
   const form = document.querySelector<HTMLFormElement>('[data-form]');

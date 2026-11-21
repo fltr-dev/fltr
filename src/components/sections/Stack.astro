@@ -1,23 +1,28 @@
 ---
-import SecHead from '../SecHead.astro';
+import Title from '../Title.astro';
+import Txt from '../Txt.astro';
 import { stack as s } from '../../content';
 ---
 
 <section id="stack" class="sec" aria-labelledby="stack-t">
-  <div class="wrap rv top">
-    <SecHead n={s.n} label={s.label} title={s.title} id="stack-t" />
-    <p class="txt">{s.body}</p>
+  <div class="wrap">
+    <div class="g12 head">
+      <Title title={s.title} id="stack-t" />
+      <p class="txt rv" style="--d:80ms">{s.body}</p>
+    </div>
   </div>
-  <div class="rows">
+  <div class="bus rv" style="--d:140ms">
     {
       s.rows.map((row, i) => (
-        <div class="rv row" style={`--d:${i * 100}ms`}>
-          <span class="tagn lab">{row.label}</span>
-          <div class="mq">
-            {/* The list is written twice so the loop is seamless; the copy is hidden from AT. */}
-            <ul class:list={['track', { rev: i === 1 }]} aria-label={row.label} style={i === 2 ? 'animation-duration:52s' : undefined}>
-              {row.items.map((t) => <li class="tp ph-tp">{t}</li>)}
-              {row.items.map((t) => <li class="tp ph-tp" aria-hidden="true">{t}</li>)}
+        <div class="row" style={`--dur:${44 + i * 8}s;--dir:${i % 2 ? 'reverse' : 'normal'}`}>
+          <span class="lbl k">{row.label}</span>
+          <div class="lane">
+            <ul class="belt">
+              {[...row.items, ...row.items].map((t, k) => (
+                <li aria-hidden={k >= row.items.length ? 'true' : undefined}>
+                  <Txt text={t} />
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -27,88 +32,94 @@ import { stack as s } from '../../content';
 </section>
 
 <style>
-  .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 32px;
-    flex-wrap: wrap;
+  .head {
+    align-items: end;
+    margin-bottom: 56px;
   }
-  .top .txt {
-    max-width: 340px;
+  .head :global(.h2) {
+    grid-column: 1 / span 7;
   }
-  .rows {
-    margin-top: 56px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+  .head .txt {
+    grid-column: 9 / span 4;
+  }
+  .bus {
+    border-top: 1px solid var(--line);
   }
   .row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    align-items: stretch;
+    border-bottom: 1px solid var(--line);
+  }
+  .k {
     display: flex;
     align-items: center;
-    gap: 14px;
+    padding-left: var(--gutter);
+    color: var(--z9);
+    border-right: 1px solid var(--line);
+    background: var(--z0);
   }
-  .lab {
-    flex: 0 0 120px;
-    justify-content: center;
-    height: 30px;
-    margin-left: max(var(--gutter), calc((100% - 1312px) / 2 + var(--gutter)));
-  }
-  .mq {
-    flex: 1;
-    min-width: 0;
+  .lane {
     overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
-  .track {
-    list-style: none;
+  .belt {
+    display: flex;
+    width: max-content;
     margin: 0;
     padding: 0;
-    display: flex;
-    gap: 12px;
-    width: max-content;
-    animation: mq 42s linear infinite;
+    list-style: none;
+    animation: belt var(--dur) linear infinite;
+    animation-direction: var(--dir);
   }
-  .rev {
-    animation-direction: reverse;
-  }
-  .mq:hover .track {
+  .row:hover .belt {
     animation-play-state: paused;
   }
-  @keyframes mq {
-    to {
-      translate: calc(-50% - 6px) 0;
-    }
-  }
-  .tp {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: 48px;
-    padding: 0 22px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--chipbg);
-    font-size: 16px;
-    color: var(--body);
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 26px 40px;
+    border-right: 1px dashed var(--line);
+    font-family: var(--cond);
+    font-size: 34px;
+    font-weight: 500;
+    text-transform: uppercase;
     white-space: nowrap;
   }
-  .tp::before {
-    content: '+';
-    font-family: var(--mono);
-    color: var(--mut2);
+  li .num {
+    font-size: 14px;
+    color: var(--sig-hi);
   }
-  /* Placeholder entries: dashed, like every unconfirmed fact. */
-  .ph-tp {
-    border-style: dashed;
-    border-color: var(--line2);
-    color: var(--mut);
+  @keyframes belt {
+    to {
+      translate: -50% 0;
+    }
   }
   @media (max-width: 900px) {
-    .rows {
-      margin-top: 40px;
+    .head {
+      margin-bottom: 40px;
     }
-    .lab {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .k {
+      padding: 12px var(--gutter) 0;
+      border-right: 0;
+      background: none;
+    }
+    li {
+      padding: 16px 24px;
+      font-size: 26px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .belt {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+    }
+    .belt li[aria-hidden] {
       display: none;
     }
   }

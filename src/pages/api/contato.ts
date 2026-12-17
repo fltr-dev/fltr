@@ -28,7 +28,7 @@ function reply(request: Request, status: number, message: string) {
   if (request.headers.get('accept')?.includes('application/json')) {
     return Response.json(status < 400 ? { ok: true } : { error: message }, { status });
   }
-  const html = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLTR — Contato</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#060709;color:#f4f5f7;font:17px/1.5 system-ui,sans-serif"><main style="max-width:32rem;padding:24px"><p>${message}</p><p><a style="color:#7f95ff" href="/#contato">Voltar ao site</a></p></main></body></html>`;
+  const html = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLTR — Contato</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#060709;color:#f4f5f7;font:17px/1.5 system-ui,sans-serif"><main style="max-width:32rem;padding:24px"><p>${message}</p><p><a style="color:#7f95ff" href="/v2#contato">Voltar ao site</a></p></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 

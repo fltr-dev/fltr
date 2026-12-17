@@ -16,7 +16,11 @@
     "@fontsource-variable/big-shoulders-display": "^5.3.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/martian-mono": "^5.3.1",
+    "@iconify-json/material-symbols": "^1.2.103",
+    "@iconify-json/simple-icons": "^1.2.107",
     "astro": "^7.2.6",
+    "astro-icon": "^1.2.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

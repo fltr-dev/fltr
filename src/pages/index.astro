@@ -1,8 +1,9 @@
 ---
-import Base from '../layouts/Base.astro';
-import Page from '../components/Page.astro';
+import Base from '../v1/layouts/Base.astro';
+import Landing from '../v1/components/Landing.astro';
+import { copy } from '../v1/copy';
 ---
 
-<Base>
-  <Page />
+<Base title={copy.metaTitle} description={copy.metaDescription}>
+  <Landing />
 </Base>

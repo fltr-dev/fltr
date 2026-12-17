@@ -1,0 +1,340 @@
+---
+import Arrow from './Arrow.astro';
+import { hero as h } from '../content';
+const [w1, w2, w3] = h.title;
+---
+
+<section id="topo" class="hero" aria-labelledby="hero-t">
+  <div class="anchor peak" data-anchor="peak" aria-hidden="true">
+    <svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="36" cy="36" r="17"></circle>
+      <circle cx="36" cy="36" r="2.5" fill="currentColor" stroke="none"></circle>
+      <path d="M36 6v14M36 52v14M6 36h14M52 36h14"></path>
+      <path d="M1 12V1h11M60 1h11v11M71 60v11H60M12 71H1V60" stroke-width="1.4"></path>
+    </svg>
+    <span class="lbl">{h.peakLabel}</span>
+  </div>
+
+  <div class="wrap in">
+    <div class="top">
+      <div class="tags right hide-m">
+        <span class="lbl readout" data-readout>X +00.00  Z +00.00  H +00.00</span>
+        <span class="lbl">{h.tagsRight.join(' · ')}</span>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="pitch">
+        <h1 id="hero-t" aria-label={h.title.join(' ')}>
+          <span class="l" data-scr aria-hidden="true">{w1}</span>
+          <span class="l" aria-hidden="true"><span data-scr>{w2}</span> <span class="out" data-scr>{w3}</span></span>
+        </h1>
+        <div class="copy">
+          <p class="lead">{h.lead}</p>
+          <p class="txt">{h.body}</p>
+          <div class="ctas">
+            <a href={h.primary.href} class="btn">{h.primary.label} <Arrow /></a>
+            <a href={h.secondary.href} class="btn-g">{h.secondary.label}</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hud glass" aria-label={h.hud.title}>
+        <span class="cx" style="left:-6px;top:-6px"></span><span class="cx" style="right:-6px;bottom:-6px"></span>
+        <div class="hud-h">
+          <span class="lbl">{h.hud.title}</span>
+          <span class="lbl chipn">{h.hud.chip}</span>
+        </div>
+        <ol class="steps" data-steps>
+          {
+            h.hud.steps.map((s, i) => (
+              <li class={i === 0 ? 'on' : ''}>
+                <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                <span>{s}</span>
+                <i aria-hidden="true" />
+              </li>
+            ))
+          }
+        </ol>
+        <div class="code" aria-hidden="true"></div>
+      </aside>
+    </div>
+  </div>
+  <div class="ruler" aria-hidden="true"></div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: max(100svh, 720px);
+    display: flex;
+  }
+  /* Scrim under the copy: the terrain stays live, the words stay legible. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 46% at 26% 84%, rgba(3, 4, 6, 0.94), rgba(3, 4, 6, 0.75) 55%, transparent 100%),
+      linear-gradient(180deg, rgba(3, 4, 6, 0.6), transparent 14%);
+  }
+  .in {
+    position: relative;
+  }
+  @media (max-width: 900px) {
+    .hero::before {
+      background:
+        linear-gradient(180deg, rgba(3, 4, 6, 0.5), transparent 16%),
+        linear-gradient(0deg, rgba(3, 4, 6, 0.95) 38%, rgba(3, 4, 6, 0.6) 62%, transparent 80%);
+    }
+  }
+  .in {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 112px;
+    padding-bottom: 56px;
+    width: 100%;
+  }
+  .top {
+    display: flex;
+    justify-content: flex-end;
+    gap: 24px;
+  }
+  .tags {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tags.right {
+    align-items: flex-end;
+  }
+  .readout {
+    color: var(--sig-hi);
+    white-space: pre;
+  }
+
+  .anchor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+  }
+  .peak {
+    margin: -36px 0 0 -36px;
+    color: var(--sig-hi);
+  }
+  .peak svg {
+    display: block;
+    animation: spin 18s linear infinite;
+  }
+  .peak circle:first-child {
+    stroke-dasharray: 4 3;
+  }
+  .peak .lbl {
+    position: absolute;
+    left: 82px;
+    top: 28px;
+    white-space: nowrap;
+    color: var(--sig-hi);
+    padding: 3px 6px;
+    background: rgba(3, 4, 6, 0.6);
+  }
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  .bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: end;
+    gap: 40px;
+  }
+  h1 {
+    margin: 0 0 32px;
+    font-family: var(--cond);
+    font-weight: 600;
+    font-size: clamp(76px, 12.2vw, 196px);
+    line-height: 0.88;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+  }
+  .l {
+    display: block;
+  }
+  .out {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ink);
+  }
+  .copy {
+    display: grid;
+    grid-template-columns: minmax(0, 360px) minmax(0, 300px);
+    gap: 12px 40px;
+    align-items: start;
+  }
+  .lead {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.35;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .copy .txt {
+    font-size: 15px;
+  }
+  .ctas {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .hud {
+    padding: 18px 18px 16px;
+    border-radius: 8px;
+  }
+  .hud-h {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chipn {
+    color: var(--sig-hi);
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    counter-reset: s;
+  }
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    align-items: baseline;
+    padding: 9px 0;
+    font-size: 14px;
+    color: var(--mut);
+    border-bottom: 1px dashed var(--line);
+    transition: color 0.4s var(--ease);
+  }
+  .steps .num {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .steps i {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 1px;
+    width: 100%;
+    background: var(--sig);
+    scale: 0 1;
+    transform-origin: left;
+  }
+  .steps li.on {
+    color: var(--ink);
+  }
+  .steps li.on .num {
+    color: var(--sig-hi);
+  }
+  .steps li.on i {
+    scale: 1 1;
+    transition: scale 2.2s linear;
+  }
+  /* Barcode strip: the HUD's cyber serial, drawn with gradients. */
+  .code {
+    height: 22px;
+    margin-top: 12px;
+    background: repeating-linear-gradient(90deg, var(--z9) 0 1px, transparent 1px 3px, var(--z9) 3px 5px, transparent 5px 6px, var(--z9) 6px 7px, transparent 7px 11px);
+    opacity: 0.55;
+    mask: linear-gradient(90deg, #000 70%, transparent);
+  }
+
+  /* Ruler along the hero's foot: minor ticks every 8px, majors every 80px. */
+  .ruler {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14px;
+    background:
+      repeating-linear-gradient(90deg, rgba(201, 205, 211, 0.5) 0 1px, transparent 1px 80px) 0 0 / 100% 14px no-repeat,
+      repeating-linear-gradient(90deg, rgba(201, 205, 211, 0.22) 0 1px, transparent 1px 8px) 0 8px / 100% 6px no-repeat;
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (max-width: 1100px) {
+    .bottom {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hud {
+      max-width: 420px;
+    }
+  }
+  @media (max-width: 900px) {
+    .in {
+      padding-top: 92px;
+      padding-bottom: 40px;
+      gap: 48px;
+    }
+    h1 {
+      font-size: clamp(64px, 21vw, 110px);
+      margin-bottom: 24px;
+    }
+    .copy {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lead {
+      font-size: 18px;
+    }
+    .ctas > * {
+      flex: 1 1 auto;
+    }
+    .peak {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Title decodes from glyph noise into letters, left to right.
+  if (!reduce) {
+    const G = '#/\\_|<>=+*%01ABCDEFXZ';
+    document.querySelectorAll<HTMLElement>('[data-scr]').forEach((el, w) => {
+      const final = el.textContent ?? '';
+      const t0 = performance.now() + w * 160;
+      const step = (now: number) => {
+        const k = (now - t0) / 900;
+        el.textContent = [...final]
+          .map((c, i) => (k * final.length > i + 0.5 ? c : c === ' ' ? c : G[(Math.random() * G.length) | 0]))
+          .join('');
+        if (k < 1) requestAnimationFrame(step);
+        else el.textContent = final;
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  // HUD: the delivery cycle advances one stage every 2.4s.
+  const steps = [...document.querySelectorAll<HTMLElement>('[data-steps] li')];
+  if (steps.length && !reduce) {
+    let i = 0;
+    setInterval(() => {
+      steps[i].classList.remove('on');
+      i = (i + 1) % steps.length;
+      steps[i].classList.add('on');
+    }, 2400);
+  }
+</script>

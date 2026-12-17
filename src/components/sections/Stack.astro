@@ -1,0 +1,126 @@
+---
+import Title from '../Title.astro';
+import Txt from '../Txt.astro';
+import { stack as s } from '../../content';
+---
+
+<section id="stack" class="sec" aria-labelledby="stack-t">
+  <div class="wrap">
+    <div class="g12 head">
+      <Title title={s.title} id="stack-t" />
+      <p class="txt rv" style="--d:80ms">{s.body}</p>
+    </div>
+  </div>
+  <div class="bus rv" style="--d:140ms">
+    {
+      s.rows.map((row, i) => (
+        <div class="row" style={`--dur:${44 + i * 8}s;--dir:${i % 2 ? 'reverse' : 'normal'}`}>
+          <span class="lbl k">{row.label}</span>
+          <div class="lane">
+            <ul class="belt">
+              {[...row.items, ...row.items].map((t, k) => (
+                <li aria-hidden={k >= row.items.length ? 'true' : undefined}>
+                  <Txt text={t} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .head {
+    align-items: end;
+    margin-bottom: 56px;
+  }
+  .head :global(.h2) {
+    grid-column: 1 / span 7;
+  }
+  .head .txt {
+    grid-column: 9 / span 4;
+  }
+  .bus {
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    align-items: stretch;
+    border-bottom: 1px solid var(--line);
+  }
+  .k {
+    display: flex;
+    align-items: center;
+    padding-left: var(--gutter);
+    color: var(--z9);
+    border-right: 1px solid var(--line);
+    background: var(--z0);
+  }
+  .lane {
+    overflow: hidden;
+    mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .belt {
+    display: flex;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: belt var(--dur) linear infinite;
+    animation-direction: var(--dir);
+  }
+  .row:hover .belt {
+    animation-play-state: paused;
+  }
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 26px 40px;
+    border-right: 1px dashed var(--line);
+    font-family: var(--cond);
+    font-size: 34px;
+    font-weight: 500;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  li .num {
+    font-size: 14px;
+    color: var(--sig-hi);
+  }
+  @keyframes belt {
+    to {
+      translate: -50% 0;
+    }
+  }
+  @media (max-width: 900px) {
+    .head {
+      margin-bottom: 40px;
+    }
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .k {
+      padding: 12px var(--gutter) 0;
+      border-right: 0;
+      background: none;
+    }
+    li {
+      padding: 16px 24px;
+      font-size: 26px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .belt {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+    }
+    .belt li[aria-hidden] {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,401 @@
+---
+import Title from '../Title.astro';
+import Txt from '../Txt.astro';
+import Arrow from '../Arrow.astro';
+import { solucoes as s } from '../../content';
+
+/*
+ * Isometric site plan, computed here so the page ships plain SVG. Each offer is
+ * one block on the lot; selecting it lights its floors in signal blue.
+ */
+const S = 34;
+const C = Math.cos(Math.PI / 6);
+const iso = (x: number, y: number, z: number) => [(x - y) * C * S, (x + y) * 0.5 * S - z * S] as const;
+const pts = (...p: (readonly [number, number, number])[]) => p.map((q) => iso(...q).map((n) => n.toFixed(1)).join(',')).join(' ');
+
+// x, y, width, depth, height (lot units)
+const blocks = [
+  [0.6, 0.6, 3, 2.2, 5.2],
+  [4.6, 0.4, 1.3, 1.6, 3.4],
+  [0.4, 3.8, 4.2, 1.8, 1.6],
+  [5.4, 3.2, 1.8, 2.2, 2.4],
+  [2.8, 6.6, 2.2, 1.4, 1],
+] as const;
+
+const lot = { w: 8, d: 8.6 };
+const shapes = blocks
+  .map(([x, y, w, d, h], i) => {
+    const floors: string[] = [];
+    for (let z = 0.34; z < h - 0.05; z += 0.34) {
+      floors.push(pts([x, y + d, z], [x + w, y + d, z], [x + w, y, z]));
+    }
+    const mullions: string[] = [];
+    for (let k = 0.5; k < w - 0.1; k += 0.5) mullions.push(pts([x + k, y + d, 0], [x + k, y + d, h]));
+    const [bx, by] = iso(x + w, y + d, 0);
+    const [tx, ty] = iso(x + w, y, h);
+    return {
+      i,
+      key: x + y + (w + d) / 2,
+      top: pts([x, y, h], [x + w, y, h], [x + w, y + d, h], [x, y + d, h]),
+      left: pts([x, y + d, 0], [x + w, y + d, 0], [x + w, y + d, h], [x, y + d, h]),
+      right: pts([x + w, y, 0], [x + w, y + d, 0], [x + w, y + d, h], [x + w, y, h]),
+      floors,
+      mullions,
+      badge: [bx + 12, by + 10],
+      tip: [tx, ty],
+      h,
+    };
+  })
+  .sort((a, b) => a.key - b.key);
+
+const grid: string[] = [];
+for (let k = -4; k <= 13; k++) {
+  grid.push(pts([k, -4, 0], [k, 13, 0]));
+  grid.push(pts([-4, k, 0], [13, k, 0]));
+}
+const base = pts([0, 0, 0], [lot.w, 0, 0], [lot.w, lot.d, 0], [0, lot.d, 0]);
+const vb = `${(-lot.d * C * S - 60).toFixed(0)} ${(-6 * S).toFixed(0)} ${((lot.w + lot.d) * C * S + 120).toFixed(0)} ${(((lot.w + lot.d) / 2 + 6) * S + 40).toFixed(0)}`;
+---
+
+<section id="solucoes" class="sec" aria-labelledby="sol-t" data-plan>
+  <div class="wrap">
+    <div class="g12">
+      <div class="side">
+        <Title title={s.title} id="sol-t" />
+        <p class="txt rv" style="--d:80ms">{s.body}</p>
+        <div class="list rv" style="--d:140ms" role="tablist" aria-label="Soluções" aria-orientation="vertical">
+          {
+            s.items.map((it, i) => (
+              <button type="button" role="tab" id={`sol-tab-${i}`} aria-controls="sol-detail" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={i}>
+                <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="t">{it.title}</span>
+                <Arrow />
+              </button>
+            ))
+          }
+        </div>
+        <div class="detail rv" style="--d:200ms" id="sol-detail" role="tabpanel" aria-live="polite">
+          {
+            s.items.map((it, i) => (
+              <div data-panel={i} hidden={i > 0}>
+                <p class="txt">{it.body}</p>
+                <span class="lbl ex"><Txt text={it.ex} /></span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="foot rv">
+          <span class="note">{s.note}</span>
+          <a href="#contato" class="more">{s.more} <Arrow /></a>
+        </div>
+      </div>
+
+      <figure class="plan rv dots" style="--d:120ms">
+        <span class="cx" style="left:10px;top:10px"></span><span class="cx" style="right:10px;top:10px"></span>
+        <span class="cx" style="left:10px;bottom:10px"></span><span class="cx" style="right:10px;bottom:10px"></span>
+        <figcaption class="lbl cap"><span>Planta · lote 01</span><span data-floor>Bloco 01</span></figcaption>
+        <svg viewBox={vb} role="img" aria-label="Planta isométrica com cinco blocos, um para cada solução; o bloco selecionado aparece em azul.">
+          <defs>
+            <radialGradient id="fade" cx="50%" cy="58%" r="55%">
+              <stop offset="0.5" stop-color="#fff"></stop>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+            </radialGradient>
+            <mask id="gm"><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#fade)"></rect></mask>
+          </defs>
+          <g class="grid" mask="url(#gm)">{grid.map((p) => <polyline points={p} />)}</g>
+          <polygon class="lot" points={base} />
+          {
+            shapes.map((b) => (
+              <g class="blk" data-blk={b.i} data-on={b.i === 0 ? '' : undefined}>
+                <polygon class="f fl-l" points={b.left} />
+                <polygon class="f fl-r" points={b.right} />
+                <g class="floors">{b.floors.map((p) => <polyline points={p} />)}</g>
+                <g class="mull">{b.mullions.map((p) => <polyline points={p} />)}</g>
+                <polygon class="f fl-t" points={b.top} />
+                <g class="badge" transform={`translate(${b.badge[0].toFixed(1)} ${b.badge[1].toFixed(1)})`}>
+                  <rect x="-11" y="-11" width="22" height="22" rx="3" />
+                  <text text-anchor="middle" dy="4.5">{b.i + 1}</text>
+                </g>
+                <g class="tip" transform={`translate(${b.tip[0].toFixed(1)} ${b.tip[1].toFixed(1)})`}>
+                  <path d="M0 0 L18 -18 H86" />
+                  <text x="22" y="-24">{(b.h * 3.4).toFixed(0).padStart(2, '0')} PAV</text>
+                </g>
+              </g>
+            ))
+          }
+        </svg>
+        <span class="compass" aria-hidden="true">N</span>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .g12 {
+    align-items: start;
+  }
+  .side {
+    grid-column: 1 / span 5;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+  }
+  [role='tab'] {
+    display: grid;
+    grid-template-columns: 44px 1fr 16px;
+    align-items: center;
+    gap: 8px;
+    min-height: 54px;
+    padding: 0 4px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--mut);
+    font: 400 17px/1.2 var(--sans);
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.3s var(--ease), background-color 0.3s var(--ease);
+  }
+  [role='tab'] .num {
+    font-size: 20px;
+    font-weight: 600;
+  }
+  [role='tab'] :global(svg) {
+    opacity: 0;
+    translate: -6px 0;
+    transition: opacity 0.3s, translate 0.4s var(--ease);
+  }
+  [role='tab']:hover {
+    color: var(--ink);
+  }
+  [role='tab'] .num,
+  [role='tab'] .t {
+    transition: translate 0.4s var(--ease);
+  }
+  [role='tab'][aria-selected='true'] .num,
+  [role='tab'][aria-selected='true'] .t {
+    translate: 10px 0;
+  }
+  [role='tab'][aria-selected='true'] {
+    color: var(--ink);
+    background: linear-gradient(90deg, rgba(var(--sigrgb), 0.14), transparent 70%);
+    box-shadow: inset 1px 0 0 var(--sig);
+  }
+  [role='tab'][aria-selected='true'] .num {
+    color: var(--sig-hi);
+  }
+  [role='tab'][aria-selected='true'] :global(svg) {
+    opacity: 1;
+    translate: 0 0;
+    color: var(--sig-hi);
+  }
+  .detail {
+    min-height: 110px;
+  }
+  .detail > div:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ex {
+    color: var(--z9);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: underline 1px var(--sig);
+    text-underline-offset: 6px;
+  }
+
+  .plan {
+    grid-column: 7 / span 6;
+    position: sticky;
+    top: 110px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background-color: rgba(7, 9, 12, 0.72);
+    aspect-ratio: 1 / 1.02;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .cap {
+    position: absolute;
+    top: 22px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    justify-content: space-between;
+  }
+  [data-floor] {
+    color: var(--sig-hi);
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .grid polyline {
+    fill: none;
+    stroke: rgba(201, 205, 211, 0.12);
+    stroke-width: 1;
+  }
+  .lot {
+    fill: rgba(12, 15, 20, 0.85);
+    stroke: rgba(201, 205, 211, 0.45);
+    stroke-dasharray: 5 4;
+  }
+  .blk {
+    cursor: pointer;
+    transition: translate 0.6s var(--ease);
+  }
+  .f {
+    stroke: var(--z10);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    transition: fill 0.5s var(--ease), stroke 0.5s var(--ease);
+  }
+  .fl-t {
+    fill: #0c0f14;
+  }
+  .fl-l {
+    fill: #07090c;
+  }
+  .fl-r {
+    fill: #030406;
+  }
+  .floors polyline,
+  .mull polyline {
+    fill: none;
+    stroke: rgba(201, 205, 211, 0.16);
+    stroke-width: 1;
+    transition: stroke 0.5s var(--ease);
+  }
+  .badge rect {
+    fill: var(--z1);
+    stroke: rgba(201, 205, 211, 0.35);
+  }
+  .badge text,
+  .tip text {
+    font: 600 13px var(--mono);
+    fill: var(--z9);
+  }
+  .tip {
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+  }
+  .tip path {
+    fill: none;
+    stroke: var(--z10);
+  }
+  .tip text {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    fill: var(--z10);
+  }
+  .blk[data-on] {
+    translate: 0 -8px;
+  }
+  .blk[data-on] .f {
+    stroke: var(--sig);
+  }
+  .blk[data-on] .fl-t {
+    fill: rgba(61, 139, 255, 0.22);
+  }
+  .blk[data-on] .fl-l {
+    fill: rgba(61, 139, 255, 0.12);
+  }
+  .blk[data-on] .fl-r {
+    fill: rgba(61, 139, 255, 0.06);
+  }
+  .blk[data-on] .floors polyline,
+  .blk[data-on] .mull polyline {
+    stroke: rgba(140, 200, 255, 0.7);
+  }
+  .blk[data-on] .badge rect {
+    fill: var(--sig);
+    stroke: var(--sig);
+  }
+  .blk[data-on] .badge text {
+    fill: #fff;
+  }
+  .blk[data-on] .tip {
+    opacity: 1;
+  }
+  .blk:not([data-on]):hover .f {
+    stroke: var(--sig-hi);
+  }
+  @media (max-width: 900px) {
+    .plan {
+      position: relative;
+      top: 0;
+    }
+  }
+  .compass {
+    position: absolute;
+    right: 26px;
+    bottom: 24px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line2);
+    border-radius: 50%;
+    font: 600 12px var(--mono);
+    color: var(--z9);
+  }
+  .compass::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    border: 4px solid transparent;
+    border-bottom: 6px solid var(--z9);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-plan]');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const blks = [...root.querySelectorAll<SVGGElement>('[data-blk]')];
+    const floor = root.querySelector('[data-floor]')!;
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+      blks.forEach((b) => b.toggleAttribute('data-on', Number(b.dataset.blk) === i));
+      floor.textContent = `Bloco ${String(i + 1).padStart(2, '0')}`;
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        select((i + d + tabs.length) % tabs.length, true);
+      });
+    });
+    blks.forEach((b) => b.addEventListener('click', () => select(Number(b.dataset.blk))));
+  }
+</script>

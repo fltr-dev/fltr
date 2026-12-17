@@ -1,3 +1,4 @@
+// @ts-nocheck -- frozen copy of the main site for the / vs /v2 comparison; never type-checked there.
 /**
  * The point-wave field.
  *

@@ -1,0 +1,139 @@
+---
+import Title from '../Title.astro';
+import Txt from '../Txt.astro';
+import { faq as f } from '../../content';
+---
+
+<section id="perguntas" class="sec" aria-labelledby="faq-t">
+  <div class="wrap">
+    <div class="g12">
+    <div class="side">
+      <Title title={f.title} id="faq-t" />
+      <p class="txt rv">{f.body}</p>
+      <span class="note rv">{f.note}</span>
+    </div>
+    <div class="rv list" style="--d:120ms">
+      {
+        f.items.map((it, i) => (
+          <details name="faq" open={i === 0}>
+            <summary>
+              <span class="q">
+                <span>{it.q}</span>
+              </span>
+              <span class="ic" aria-hidden="true" />
+            </summary>
+            <p class="txt a"><Txt text={it.a} /></p>
+          </details>
+        ))
+      }
+    </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .g12 {
+    row-gap: 48px;
+    align-items: start;
+  }
+  .side {
+    grid-column: 1 / span 4;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    position: sticky;
+    top: 112px;
+  }
+  .side .txt {
+    max-width: 300px;
+  }
+  .list {
+    grid-column: 6 / span 7;
+    border-bottom: 1px solid var(--line2);
+    padding: 0 24px;
+    border-radius: 10px;
+    background: rgba(3, 4, 6, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  details {
+    border-top: 1px solid var(--line2);
+    transition: background-color 0.4s var(--ease);
+  }
+  details[open] {
+    background: linear-gradient(90deg, rgba(var(--sigrgb), 0.08), transparent 60%);
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: block-size 0.6s var(--ease), opacity 0.5s var(--ease), content-visibility 0.6s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 26px 0;
+    font-weight: 400;
+    font-size: clamp(19px, 1.8vw, 24px);
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .q {
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+  }
+  .n {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--mut);
+    min-width: 28px;
+    flex: 0 0 auto;
+  }
+  /* Plus that folds into a minus. */
+  .ic {
+    position: relative;
+    flex: 0 0 14px;
+    height: 14px;
+  }
+  .ic::before,
+  .ic::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 14px;
+    height: 1.5px;
+    background: var(--sig);
+    transition: rotate 0.4s var(--ease);
+  }
+  .ic::after {
+    rotate: 90deg;
+  }
+  details[open] .ic::after {
+    rotate: 0deg;
+  }
+  .a {
+    padding: 0 56px 28px 0;
+    font-size: 17px;
+  }
+  @media (max-width: 900px) {
+    .side {
+      position: static;
+    }
+    .a {
+      padding-right: 0;
+    }
+  }
+</style>

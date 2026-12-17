@@ -1,0 +1,253 @@
+---
+import Title from '../Title.astro';
+import Txt from '../Txt.astro';
+import { entrega as e } from '../../content';
+---
+
+<section id="entrega" class="sec pin" aria-labelledby="ent-t" data-entrega>
+  <div class="stick">
+    <div class="wrap frame">
+      <div class="g12 body">
+        <div class="side">
+          <Title title={e.title} id="ent-t" />
+          <div class="glass tree rv" style="--d:100ms">
+            <span class="lbl root">{e.root}</span>
+            <ul>
+              {
+                e.tree.map((t, i) => (
+                  <li data-row={i}>
+                    <span class="br" aria-hidden="true">{i === e.tree.length - 1 ? '└─' : '├─'}</span>
+                    <span class="dir">{t.dir}</span>
+                    <span class="d">
+                      <Txt text={t.t} />
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="state lbl" aria-hidden="true"><i></i><span data-state>Montando</span></div>
+          </div>
+          <span class="note rv">{e.note}</span>
+        </div>
+        <div class="stage rv dots" style="--d:160ms">
+          <canvas data-module role="img" aria-label={e.alt}></canvas>
+          {
+            e.tree.map((t) => (
+              <span class="tag lbl" aria-hidden="true" data-tag>
+                <i />
+                {t.dir}
+              </span>
+            ))
+          }
+          <span class="unit lbl" aria-hidden="true" data-unit>{e.root} · completo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pin {
+    height: 300vh;
+    padding: 0;
+  }
+  .stick {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .frame {
+    width: 100%;
+    padding-top: 88px;
+  }
+  .body {
+    align-items: center;
+  }
+  .side {
+    grid-column: 1 / span 5;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .tree {
+    padding: 20px 22px;
+    border-radius: 8px;
+  }
+  .root {
+    color: var(--ink);
+  }
+  ul {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 26px 110px minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--mut);
+    transition: color 0.4s var(--ease);
+  }
+  .br,
+  .dir {
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .dir {
+    color: var(--z9);
+  }
+  li[data-active] {
+    color: var(--ink);
+  }
+  li[data-active] .dir {
+    color: var(--sig-hi);
+  }
+  .state {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+  .state i {
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--z7);
+  }
+  [data-entrega][data-closed] .state i {
+    background: var(--sig);
+    border-color: var(--sig);
+  }
+  [data-entrega][data-closed] .state {
+    color: var(--sig-hi);
+  }
+
+  .stage {
+    grid-column: 6 / span 7;
+    position: relative;
+    height: min(72svh, 680px);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background-color: rgba(3, 4, 6, 0.6);
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--z9);
+    white-space: nowrap;
+    pointer-events: none;
+    transition: color 0.3s;
+  }
+  .tag i {
+    width: 48px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+  .tag[data-active] {
+    color: var(--sig-hi);
+  }
+  .unit {
+    position: absolute;
+    left: 24px;
+    bottom: 20px;
+    color: var(--sig-hi);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+  [data-entrega][data-closed] .unit {
+    opacity: 1;
+  }
+
+  @media (max-width: 900px) {
+    .pin {
+      height: 260vh;
+    }
+    .frame {
+      padding-top: 72px;
+    }
+    .body {
+      row-gap: 16px;
+    }
+    .side {
+      gap: 14px;
+    }
+    .side :global(.h2) {
+      font-size: 48px;
+    }
+    .tree {
+      padding: 12px 14px;
+    }
+    li {
+      grid-template-columns: 22px 96px minmax(0, 1fr);
+      padding: 3px 0;
+      font-size: 12px;
+    }
+    .d {
+      display: none;
+    }
+    .side .note,
+    .state {
+      display: none;
+    }
+    .stage {
+      order: -1;
+      height: 40svh;
+    }
+    .tag i {
+      width: 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin {
+      height: auto;
+    }
+    .stick {
+      position: relative;
+      height: auto;
+      padding: 120px 0;
+    }
+  }
+</style>
+
+<script>
+  import { onPin } from '../../scripts/pin';
+  import { mountModule } from '../../scripts/module';
+
+  const root = document.querySelector<HTMLElement>('[data-entrega]');
+  const cv = root?.querySelector<HTMLCanvasElement>('[data-module]');
+  if (root && cv) {
+    const tags = [...root.querySelectorAll<HTMLElement>('[data-tag]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const state = root.querySelector('[data-state]')!;
+    const draw = mountModule(cv, tags);
+    if (draw) {
+      const apply = (p: number) => {
+        const { active, closed } = draw(p);
+        rows.forEach((r, i) => r.toggleAttribute('data-active', i === active));
+        const done = closed >= 1;
+        root.toggleAttribute('data-closed', done);
+        state.textContent = done ? 'Módulo fechado · pronto para uso' : 'Montando';
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) apply(1);
+      else onPin(root, apply);
+    }
+  }
+</script>

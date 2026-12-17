@@ -1,0 +1,287 @@
+---
+import Monogram from '../Monogram.astro';
+import Arrow from '../Arrow.astro';
+import Txt from '../Txt.astro';
+import { contato as c, site } from '../../content';
+---
+
+<section id="contato" class="sec contato" aria-labelledby="cont-t">
+  <div class="wrap">
+    <div class="glass rv box">
+      <span class="cx" style="left:-6px;top:-6px"></span><span class="cx" style="right:-6px;top:-6px"></span>
+      <span class="cx" style="left:-6px;bottom:-6px"></span><span class="cx" style="right:-6px;bottom:-6px"></span>
+      <div class="cols">
+        <div class="pitch">
+          <div class="brand"><Monogram size={28} /><span class="lbl">{site.signature}</span></div>
+          <div class="msg">
+            <h2 class="h2" id="cont-t">{c.title} <em>{c.title2}</em></h2>
+            <p class="txt">{c.body}</p>
+            <span class="note">{c.note}</span>
+          </div>
+          <div class="reach">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <span><Txt text={c.reply} /></span>
+          </div>
+        </div>
+
+        <form class="term" method="post" action="/api/contato" data-form novalidate>
+          <div class="lbl bar" aria-hidden="true"><i></i><i></i><i class="on"></i><span>{c.prompt}</span></div>
+          <div class="f">
+            <label class="lbl" for="c-nome">$ Seu nome</label>
+            <input id="c-nome" name="nome" class="fld" type="text" autocomplete="name" placeholder="Como posso te chamar" required maxlength="120" />
+          </div>
+          <div class="f">
+            <label class="lbl" for="c-mail">$ E-mail</label>
+            <input id="c-mail" name="email" class="fld" type="email" autocomplete="email" placeholder="voce@empresa.com" required maxlength="200" />
+          </div>
+          <fieldset class="f">
+            <legend class="lbl">$ O que você precisa?</legend>
+            <div class="opts">
+              {c.needs.map((n, i) => <label class="chip tog"><input type="checkbox" name="precisa" value={n} checked={i === 0} />{n}</label>)}
+            </div>
+          </fieldset>
+          <div class="f">
+            <label class="lbl" for="c-msg">$ Em duas linhas, qual o problema?</label>
+            <textarea id="c-msg" name="mensagem" class="fld" rows="2" placeholder="Hoje fazemos X em planilhas e queremos..." required maxlength="2000"></textarea>
+          </div>
+          <fieldset class="f">
+            <legend class="lbl">$ Quando quer começar?</legend>
+            <div class="opts">
+              {c.whens.map((w, i) => <label class="chip tog"><input type="radio" name="quando" value={w} checked={i === 0} />{w}</label>)}
+            </div>
+          </fieldset>
+          {/* Anti-spam: a field people never see, and the time the form was rendered. */}
+          <div class="trap" aria-hidden="true">
+            <label>Site <input type="text" name="site" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <input type="hidden" name="t" value="" data-t />
+          <div class="send">
+            <button type="submit" class="btn" data-send>{c.send} <Arrow /></button>
+            <p class="lbl status" role="status" data-status></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contato {
+    padding-bottom: 90px;
+  }
+  .box {
+    border-radius: 10px;
+  }
+  .cols {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pitch {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: clamp(28px, 5vw, 72px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .msg {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .h2 {
+    font-size: clamp(52px, 6vw, 96px);
+  }
+  /* The close is the one heading that carries the signal. */
+  .h2 em {
+    color: var(--sig);
+  }
+  .msg .txt {
+    max-width: 400px;
+    font-size: 17px;
+  }
+  .reach {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 15px;
+    color: var(--body);
+  }
+  .reach a {
+    color: var(--ink);
+    border-bottom: 1px solid var(--line2);
+    padding-block: 10px 2px;
+    transition: border-color 0.3s var(--ease);
+  }
+  .reach a:hover {
+    border-color: var(--sig);
+  }
+
+  .term {
+    border-left: 1px solid var(--line);
+    padding: clamp(28px, 5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    background: rgba(3, 4, 6, 0.5);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--mut);
+    margin-bottom: 4px;
+  }
+  .bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--line2);
+  }
+  .bar i.on {
+    background: var(--sig);
+  }
+  .bar span {
+    margin-left: 8px;
+  }
+  .f {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .f > .lbl,
+  legend {
+    color: var(--mut);
+    padding: 0;
+  }
+  fieldset legend {
+    margin-bottom: 12px;
+  }
+  .opts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fld {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line2);
+    border-radius: 0;
+    padding: 12px 0 14px;
+    color: var(--ink);
+    font: 400 18px/1.4 var(--sans);
+    outline: none;
+    resize: none;
+    transition: border-color 0.3s;
+  }
+  .fld:focus {
+    border-bottom-color: var(--sig);
+  }
+  .fld:focus-visible {
+    outline: 2px solid var(--sig);
+    outline-offset: 3px;
+  }
+  .fld::placeholder {
+    color: var(--mut);
+  }
+  .fld[aria-invalid='true'] {
+    border-bottom-color: #ff8a8a;
+    background: linear-gradient(0deg, rgba(255, 138, 138, 0.06), transparent);
+  }
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .send {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .status {
+    margin: 0;
+    color: var(--mut);
+    line-height: 1.5;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 12px;
+  }
+  .status[data-kind='ok'] {
+    color: var(--sig);
+  }
+  .status[data-kind='err'] {
+    color: var(--ink);
+  }
+  .btn[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  @media (max-width: 900px) {
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .term {
+      border-left: 0;
+      border-top: 1px solid var(--line2);
+    }
+  }
+</style>
+
+<script>
+  import { contato as c } from '../../content';
+
+  // Briefing: validate here for quick feedback; the server validates again.
+  const form = document.querySelector<HTMLFormElement>('[data-form]');
+  if (form) {
+    const t = form.querySelector<HTMLInputElement>('[data-t]')!;
+    const btn = form.querySelector<HTMLButtonElement>('[data-send]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    t.value = String(Date.now());
+    const say = (msg: string, kind: '' | 'ok' | 'err' = '') => {
+      status.textContent = msg;
+      status.dataset.kind = kind;
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.fld')];
+      fields.forEach((f) => f.setAttribute('aria-invalid', String(!f.checkValidity())));
+      const bad = fields.find((f) => !f.checkValidity());
+      if (bad) {
+        bad.focus();
+        return say(bad.type === 'email' && bad.value ? 'Confira o e-mail.' : 'Preencha nome, e-mail e o problema.', 'err');
+      }
+      btn.setAttribute('aria-busy', 'true');
+      btn.disabled = true;
+      say(c.sending);
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+        const out = (await res.json().catch(() => ({}))) as { error?: string };
+        if (!res.ok) throw new Error(out.error);
+        form.reset();
+        t.value = String(Date.now());
+        fields.forEach((f) => f.removeAttribute('aria-invalid'));
+        say(c.ok, 'ok');
+      } catch (err) {
+        say((err as Error).message || c.fail, 'err');
+      } finally {
+        btn.removeAttribute('aria-busy');
+        btn.disabled = false;
+      }
+    });
+  }
+</script>

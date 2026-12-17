@@ -1,12 +1,12 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
+import vercel from '@astrojs/vercel';
 import icon from 'astro-icon';
 
+// Static pages; only /api/contato runs on demand (Vercel function).
+// `/` is the current site (src/v1) and `/v2` the redesign, side by side for comparison.
 export default defineConfig({
-  // Material Symbols in the SHARP cut: zero corner radius, which is the one
-  // geometry this world already obeys everywhere else. Icons are inlined as
-  // SVG at build time — no icon font, no client runtime, and `currentColor`
-  // carries the plate's inversion for free.
+  // Icons used only by the current site at `/`.
   integrations: [
     icon({
       include: {
@@ -23,4 +23,15 @@ export default defineConfig({
       },
     }),
   ],
+  // The light theme (V6) was retired with the dark-tech redesign.
+  redirects: { '/light': '/v2' },
+  site: 'https://fltr.com.br',
+  adapter: vercel(),
+  env: {
+    schema: {
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_TO: envField.string({ context: 'server', access: 'public', default: 'contato@fltr.com.br' }),
+      CONTACT_FROM: envField.string({ context: 'server', access: 'public', default: 'FLTR <site@fltr.com.br>' }),
+    },
+  },
 });

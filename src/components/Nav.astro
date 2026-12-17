@@ -1,0 +1,196 @@
+---
+import Monogram from './Monogram.astro';
+import Arrow from './Arrow.astro';
+import { nav } from '../content';
+---
+
+<nav class="nav glass" aria-label="Principal">
+  <a href="#topo" class="home" aria-label="FLTR — início"><Monogram size={30} /><span class="word">FLTR</span></a>
+  <div class="links">
+    {nav.links.map((l) => <a href={l.href}>{l.label}</a>)}
+  </div>
+  <span class="lbl clock hide-m" aria-label="Horário de Brasília">BRT <time data-clock>--:--:--</time></span>
+  <span class="bar hide-m" aria-hidden="true"><i data-prog></i></span>
+  <details class="menu" data-menu>
+    <summary class="lbl">Menu</summary>
+    <div class="drop glass">
+      {nav.links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </div>
+  </details>
+  <a href={nav.cta.href} class="btn cta">{nav.cta.label} <Arrow /></a>
+</nav>
+
+<style>
+  .nav {
+    position: fixed;
+    z-index: 50;
+    top: 16px;
+    left: 50%;
+    translate: -50% 0;
+    width: min(1328px, calc(100% - 32px));
+    height: 60px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 0 8px 0 12px;
+  }
+  .home {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+  .word {
+    font: 600 22px/1 var(--cond);
+    letter-spacing: 0.06em;
+  }
+  .links {
+    display: flex;
+    gap: 28px;
+    font-size: 14px;
+    color: var(--body);
+  }
+  .links a {
+    position: relative;
+    padding-block: 12px;
+    transition: color 0.3s var(--ease);
+  }
+  .links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 1px;
+    background: var(--sig);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.5s var(--ease);
+  }
+  .links a:hover {
+    color: var(--ink);
+  }
+  .links a:hover::after {
+    scale: 1 1;
+  }
+  .clock {
+    margin-left: auto;
+    min-width: 12ch;
+  }
+  /* Page progress: a thin gauge that fills as the visitor descends the sheet. */
+  .bar {
+    width: 96px;
+    height: 6px;
+    border: 1px solid var(--line2);
+    padding: 1px;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--sig);
+    transform-origin: left;
+    scale: var(--pg, 0) 1;
+  }
+  .cta {
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 12px;
+  }
+  /* Inside the bar the brackets sit closer so they clear its border. */
+  .cta::before {
+    inset: -3px;
+  }
+  .menu {
+    display: none;
+    position: relative;
+  }
+  .menu summary {
+    list-style: none;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px dashed rgba(201, 205, 211, 0.4);
+    border-radius: 2px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu[open] summary {
+    border-style: solid;
+    border-color: var(--sig);
+  }
+  .drop {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: -8px;
+    width: 220px;
+    padding: 6px 16px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+  }
+  .drop a {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+  }
+  .drop a:last-child {
+    border-bottom: 0;
+  }
+  @media (max-width: 900px) {
+    .menu {
+      display: block;
+      margin-left: auto;
+    }
+    .nav {
+      top: 10px;
+      width: calc(100% - 20px);
+      height: 56px;
+      gap: 12px;
+    }
+    .links {
+      display: none;
+    }
+    .cta {
+      padding: 0 14px;
+      font-size: 11px;
+    }
+  }
+</style>
+
+<script>
+  const clock = document.querySelector<HTMLTimeElement>('[data-clock]');
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const tick = () => (clock.textContent = fmt.format(new Date()));
+    tick();
+    setInterval(tick, 1000);
+  }
+  // The mobile menu closes once a destination is chosen.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.open = false;
+  });
+
+  const bar = document.querySelector<HTMLElement>('.nav .bar');
+  if (bar) {
+    let raf = 0;
+    const set = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.setProperty('--pg', String(max > 0 ? scrollY / max : 0));
+    };
+    addEventListener('scroll', () => raf || (raf = requestAnimationFrame(set)), { passive: true });
+    set();
+  }
+</script>

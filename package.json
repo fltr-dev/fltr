@@ -6,25 +6,29 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "verify": "node scripts/verify-boot.mjs && node scripts/verify-features.mjs && node scripts/verify-density.mjs && node scripts/verify-exits.mjs && node scripts/verify-theme.mjs && node scripts/verify-audio.mjs",
-    "verify:boot": "node scripts/verify-boot.mjs",
-    "verify:features": "node scripts/verify-features.mjs",
-    "verify:exits": "node scripts/verify-exits.mjs",
-    "verify:theme": "node scripts/verify-theme.mjs",
-    "verify:audio": "node scripts/verify-audio.mjs",
+    "preview": "node scripts/serve.mjs",
+    "check": "astro check",
     "capture": "node scripts/capture.mjs",
-    "verify:density": "node scripts/verify-density.mjs"
+    "test": "node --test src/lib/briefing.test.ts"
   },
   "dependencies": {
-    "@fontsource/martian-mono": "^5.3.0",
-    "@iconify-json/material-symbols": "^1.2.89",
-    "@iconify-json/simple-icons": "^1.2.93",
+    "@astrojs/vercel": "^11.0.22",
+    "@fontsource-variable/big-shoulders-display": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/martian-mono": "^5.3.1",
+    "@iconify-json/material-symbols": "^1.2.103",
+    "@iconify-json/simple-icons": "^1.2.107",
     "astro": "^7.2.6",
     "astro-icon": "^1.2.0",
-    "three": "^0.185.1"
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "playwright-core": "^1.62.1"
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.2",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.62.1",
+    "sharp": "^0.35.3",
+    "typescript": "^6.0.3"
   }
 }

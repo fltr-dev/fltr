@@ -1,29 +1,50 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png">
-  <img alt="A landing page da fltr: o wordmark baixo à esquerda sobre uma malha de pontos brancos ondulando em fundo preto, com leituras do campo ao vivo na margem e no rail inferior." src="docs/assets/hero-dark.png">
-</picture>
+<img alt="A landing page da FLTR: um terreno topográfico 3D ao vivo em curvas de nível brancas com um anel de varredura azul, o título “Software sem ruído.” embaixo à esquerda e um painel de vidro do ciclo de entrega à direita." src="docs/assets/hero.jpg">
 
 <sub><a href="README.md">English</a> · Português</sub>
 
-# fltr
+# FLTR
 
 [![No ar em fltr.com.br](https://img.shields.io/badge/live-fltr.com.br-000?style=for-the-badge&labelColor=000&color=fff)](https://fltr.com.br)
-![Astro 7.2.6](https://img.shields.io/badge/astro-7.2.6-000?style=for-the-badge&labelColor=000&color=fff)
-![three.js r185](https://img.shields.io/badge/three.js-r185-000?style=for-the-badge&labelColor=000&color=fff)
+![Astro 7](https://img.shields.io/badge/astro-7-000?style=for-the-badge&labelColor=000&color=fff)
 ![TypeScript strict](https://img.shields.io/badge/typescript-strict-000?style=for-the-badge&labelColor=000&color=fff)
-![Sem framework de UI](https://img.shields.io/badge/framework%20de%20ui-nenhum-000?style=for-the-badge&labelColor=000&color=fff)
+![Sem framework de UI](https://img.shields.io/badge/ui%20framework-none-000?style=for-the-badge&labelColor=000&color=fff)
 
-**fltr** é um projeto pessoal, atualmente em desenvolvimento.
+O site de uma página da **FLTR**, sistemas web e aplicativos sob medida por Fernando
+Filter, no ar em **[fltr.com.br](https://fltr.com.br)**. O site é em português do Brasil.
 
-Este repositório guarda o código-fonte da sua landing page, no ar em
-**[fltr.com.br](https://fltr.com.br)**.
+Um tema só, escuro (`/light` redireciona para `/`). O chão da página é um terreno
+topográfico em WebGL ([three.js](https://threejs.org)) cuja câmera acompanha a rolagem; o
+módulo da seção “Entrega” é uma segunda cena three.js, menor.
 
 ## Rodar
 
 ```bash
-npm install && npm run dev
+npm install
+npm run dev       # servidor de desenvolvimento
+npm run build     # build em .vercel/output
+npm run preview   # serve o site estático do build na :4321 (sem a rota de contato)
+npm run check     # tipos
+npm test          # validação do formulário de contato
+npm run capture   # screenshots em .impeccable/review/ (precisa do Edge)
 ```
+
+## Formulário de contato
+
+`src/pages/api/contato.ts` é o único código de servidor: uma função da Vercel que valida
+o briefing e o envia por e-mail pelo [Resend](https://resend.com). Configure na Vercel:
+
+| Variável | Obrigatória | Padrão |
+| --- | --- | --- |
+| `RESEND_API_KEY` | sim | — |
+| `CONTACT_TO` | não | `contato@fltr.com.br` |
+| `CONTACT_FROM` | não | `FLTR <site@fltr.com.br>` |
+
+O domínio do remetente precisa estar verificado no Resend.
+
+## Assets
+
+- `docs/assets/hero.jpg` é uma captura da primeira dobra (`npm run capture`).
+- `public/og.jpg` é gerado por `scripts/og.mjs`.
 
 ## Licença
 

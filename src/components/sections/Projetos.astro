@@ -1,0 +1,335 @@
+---
+import Title from '../Title.astro';
+import Txt from '../Txt.astro';
+import { projetos as p } from '../../content';
+---
+
+<section id="projetos" class="sec pin" aria-labelledby="proj-t" data-track>
+  <div class="stick">
+    <div class="rail" data-rail>
+      <div class="intro">
+        <Title title={p.title} id="proj-t" />
+        <p class="lbl count"><span class="num" data-pn>01</span> / {String(p.items.length).padStart(2, '0')}</p>
+        <p class="txt">Cada folha recebe um projeto real: problema, resultado medido e captura da tela. Até lá, ficam em branco.</p>
+      </div>
+      {
+        p.items.map((it, i) => (
+          <article class="card" data-card aria-labelledby={`proj-${i}`}>
+            <div class="shot dots">
+              <span class="cx" style="left:12px;top:12px" />
+              <span class="cx" style="right:12px;top:12px" />
+              <span class="cx" style="left:12px;bottom:12px" />
+              <span class="cx" style="right:12px;bottom:12px" />
+              <div class="wire" aria-hidden="true">
+                <span class="bar"><i /><i /><i /></span>
+                <span class="side" />
+                <span class="main"><b /><b /><b /></span>
+              </div>
+              <span class="aim" aria-hidden="true" />
+              <span class="chip ph-chip">{it.shot}</span>
+              <span class="lbl file">Arquivo 0{i + 1}</span>
+            </div>
+            <dl class="block">
+              <div class="nm">
+                <dt class="lbl">Projeto</dt>
+                <dd id={`proj-${i}`}><Txt text={it.name} /></dd>
+              </div>
+              <div>
+                <dt class="lbl">Problema</dt>
+                <dd><Txt text={it.problem} /></dd>
+              </div>
+              <div>
+                <dt class="lbl">Resultado</dt>
+                <dd><Txt text={it.result} /></dd>
+              </div>
+              <div>
+                <dt class="lbl">Stack</dt>
+                <dd class="stk">{it.stack.map((s) => <span class="chip"><Txt text={s} /></span>)}</dd>
+              </div>
+            </dl>
+          </article>
+        ))
+      }
+      <div class="end">
+        <span class="lbl">{p.more}</span>
+        <span class="note">{p.rule}</span>
+      </div>
+    </div>
+    <div class="wrap meter" aria-hidden="true"><i data-meter></i></div>
+  </div>
+</section>
+
+<style>
+  .pin {
+    height: 340vh;
+    padding: 0;
+  }
+  .stick {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+  }
+  .rail {
+    display: flex;
+    align-items: stretch;
+    gap: 28px;
+    padding-inline: max(var(--gutter), calc((100vw - 1328px) / 2));
+    width: max-content;
+    perspective: 1600px;
+    will-change: transform;
+  }
+  .intro {
+    width: min(420px, 80vw);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 22px;
+    padding-bottom: 8px;
+  }
+  .count {
+    margin: 0;
+  }
+  .count .num {
+    font-size: 64px;
+    font-weight: 600;
+    color: var(--sig-hi);
+    margin-right: 6px;
+    vertical-align: -0.1em;
+  }
+  .card {
+    width: min(58vw, 760px);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: min(64svh, 600px);
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    background: rgba(7, 9, 12, 0.88);
+    transform: rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
+    transform-origin: center;
+    overflow: hidden;
+  }
+  .shot {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  /* Wireframe of an interface, drawn in the sheet's own construction lines. */
+  .wire {
+    position: absolute;
+    inset: 13% 12%;
+    display: grid;
+    grid-template-columns: 22% 1fr;
+    grid-template-rows: 34px 1fr;
+    gap: 10px;
+    opacity: 0.55;
+  }
+  .wire > span {
+    border: 1px dashed rgba(201, 205, 211, 0.35);
+  }
+  .bar {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding-left: 10px;
+  }
+  .bar i {
+    width: 7px;
+    height: 7px;
+    border: 1px solid rgba(201, 205, 211, 0.5);
+    border-radius: 50%;
+  }
+  .main {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 10px;
+    align-content: start;
+  }
+  .main b {
+    height: 70px;
+    border: 1px solid rgba(201, 205, 211, 0.2);
+    background: repeating-linear-gradient(-45deg, rgba(201, 205, 211, 0.1) 0 1px, transparent 1px 6px);
+  }
+  .aim {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border: 1px solid rgba(var(--sigrgb), 0.6);
+    border-radius: 50%;
+  }
+  .aim::before,
+  .aim::after {
+    content: '';
+    position: absolute;
+    background: rgba(var(--sigrgb), 0.6);
+  }
+  .aim::before {
+    left: 50%;
+    top: -20px;
+    bottom: -20px;
+    width: 1px;
+  }
+  .aim::after {
+    top: 50%;
+    left: -20px;
+    right: -20px;
+    height: 1px;
+  }
+  .ph-chip {
+    position: relative;
+    background: var(--z1);
+    border-style: dashed;
+  }
+  .file {
+    position: absolute;
+    left: 28px;
+    bottom: 22px;
+  }
+  .block {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  }
+  .block > div {
+    padding: 16px 18px 18px;
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .block > div:first-child {
+    border-left: 0;
+  }
+  dd {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--body);
+  }
+  .nm dd {
+    font-family: var(--cond);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .stk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .stk .chip {
+    min-height: 26px;
+    font-size: 10px;
+  }
+  .end {
+    width: min(340px, 70vw);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding-left: 28px;
+    border-left: 1px dashed var(--line2);
+  }
+  .meter {
+    width: calc(100% - 2 * var(--gutter));
+    height: 1px;
+    background: var(--line);
+  }
+  .meter i {
+    display: block;
+    height: 1px;
+    background: var(--sig);
+    transform-origin: left;
+    scale: var(--p, 0) 1;
+  }
+
+  @media (max-width: 900px) {
+    .card {
+      width: 84vw;
+      height: 66svh;
+    }
+    .block {
+      grid-template-columns: 1fr 1fr;
+    }
+    .block > div:nth-child(3) {
+      border-left: 0;
+    }
+    .block > div:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+    .block > div {
+      padding: 12px 14px;
+    }
+    .wire {
+      inset: 14% 8%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin {
+      height: auto;
+    }
+    .stick {
+      position: relative;
+      height: auto;
+      padding: 120px 0;
+    }
+    .rail {
+      width: auto;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    .rail > * {
+      scroll-snap-align: center;
+      flex: 0 0 auto;
+    }
+  }
+</style>
+
+<script>
+  import { onPin } from '../../scripts/pin';
+
+  const root = document.querySelector<HTMLElement>('[data-track]');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const rail = root.querySelector<HTMLElement>('[data-rail]')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const pn = root.querySelector('[data-pn]')!;
+    const meter = root.querySelector<HTMLElement>('.meter')!;
+    let span = 0;
+    const measure = () => (span = Math.max(0, rail.scrollWidth - innerWidth));
+    new ResizeObserver(measure).observe(rail);
+    addEventListener('resize', measure);
+    measure();
+    const tilt = innerWidth < 900 ? 10 : 28;
+    onPin(root, (p) => {
+      // Ease the ends so the rail settles instead of stopping dead.
+      const e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      const x = -e * span;
+      rail.style.transform = `translate3d(${x}px,0,0)`;
+      meter.style.setProperty('--p', String(p));
+      let best = 0;
+      let bd = Infinity;
+      cards.forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        const d = (r.left + r.width / 2 - innerWidth / 2) / innerWidth;
+        c.style.setProperty('--ry', `${(-d * tilt).toFixed(2)}deg`);
+        c.style.setProperty('--tz', `${(-Math.abs(d) * 160).toFixed(1)}px`);
+        if (Math.abs(d) < bd) {
+          bd = Math.abs(d);
+          best = i;
+        }
+      });
+      pn.textContent = String(best + 1).padStart(2, '0');
+    });
+  }
+</script>
